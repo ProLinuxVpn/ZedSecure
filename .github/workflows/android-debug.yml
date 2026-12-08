@@ -97,6 +97,23 @@ jobs:
           git -C /tmp/publish push --force -q origin debug-apk
           echo "published to https://github.com/${GITHUB_REPOSITORY}/tree/debug-apk"
 
+      - name: Publish the arm64 debug APK as a GitHub Release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.name }}
+          C: ${{ steps.v.outputs.code }}
+        run: |
+          set -e
+          APK=app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          TAG="debug-$V-$C"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "ProLinux $V ($C) debug arm64" --notes "Debug test build of the ProLinux rebrand. Package: com.prolinux.vpn.debug. Install on your phone to test."
+          fi
+          echo "release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
+
       - name: Publish the build failure log to the debug-apk branch
         if: failure()
         env:
