@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.prolinux.vpn.shared.resources.Res
 import com.prolinux.vpn.shared.resources.add_group_free
+import com.prolinux.vpn.shared.resources.ic_bolt
+import com.prolinux.vpn.shared.resources.ic_lock
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
