@@ -118,6 +118,8 @@ fun GlassHome(
     onBrowseConfigs: () -> Unit,
     onOpenSpeedTest: (() -> Unit)?,
     onOpenMap: (() -> Unit)?,
+    onFreePsiphon: (() -> Unit)? = null,
+    onFreeTor: (() -> Unit)? = null,
     onRefreshInfo: () -> Unit,
     onShowLogs: () -> Unit,
     onStatusTap: () -> Unit,
@@ -250,6 +252,11 @@ fun GlassHome(
                     )
                 }
             }
+            com.prolinux.vpn.ui.home.FreeToolsRow(
+                onPsiphon = onFreePsiphon,
+                onTor = onFreeTor,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
         }
     }
 }

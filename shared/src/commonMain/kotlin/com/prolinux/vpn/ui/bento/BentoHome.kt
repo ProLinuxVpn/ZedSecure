@@ -154,6 +154,8 @@ internal fun BentoHome(
     onPickServer: (String) -> Unit,
     onOpenSpeedTest: (() -> Unit)?,
     onOpenMap: (() -> Unit)?,
+    onFreePsiphon: (() -> Unit)? = null,
+    onFreeTor: (() -> Unit)? = null,
     onRefreshInfo: () -> Unit,
     onSecretUnlocked: () -> Unit,
     onShowLogs: () -> Unit,
@@ -335,6 +337,10 @@ internal fun BentoHome(
                             }
                         }
                     }
+                    com.prolinux.vpn.ui.home.FreeToolsRow(
+                        onPsiphon = onFreePsiphon,
+                        onTor = onFreeTor,
+                    )
                     Spacer(Modifier.height(8.dp))
                 }
             }

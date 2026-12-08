@@ -172,6 +172,37 @@ fun MainScaffold(
         onImported = { current = TopDestination.Vault },
     )
 
+    // One-tap free tools (Psiphon / Tor) on Home: reuse the existing
+    // free profile if there is one, otherwise create it, then connect.
+    // Tapping the tool that is already connected disconnects again.
+    fun connectFreeProfile(id: String) {
+        val state = com.prolinux.vpn.core.VpnManager.status.value.state
+        if (state.isActive || state.isTransitioning) {
+            if (configRepository.activeId.value == id) {
+                onToggleConnection()
+            } else {
+                configRepository.setActive(id)
+                onActiveServerChanged()
+            }
+        } else {
+            if (configRepository.activeId.value != id) {
+                configRepository.setActive(id)
+                onActiveServerChanged()
+            }
+            onToggleConnection()
+        }
+    }
+
+    val onFreePsiphon: () -> Unit = {
+        val found = configRepository.profiles.value.firstOrNull { it.isPsiphon }?.id
+            ?: configRepository.addPsiphon(com.prolinux.vpn.domain.config.PsiphonProfile(), "Psiphon").id
+        connectFreeProfile(found)
+    }
+    val onFreeTor: () -> Unit = {
+        val found = configRepository.profiles.value.firstOrNull { it.isTor }?.id
+            ?: configRepository.addTor("Tor").id
+        connectFreeProfile(found)
+    }
     com.prolinux.vpn.ui.servers.DeepLinkImportHost(
         repository = configRepository,
         onImported = { current = TopDestination.Servers },
@@ -401,6 +432,8 @@ fun MainScaffold(
                             current = TopDestination.Settings
                         }
                     },
+                    onFreePsiphon = onFreePsiphon,
+                    onFreeTor = onFreeTor,
                   )
                 }
                 TopDestination.Servers -> ServersScreen(

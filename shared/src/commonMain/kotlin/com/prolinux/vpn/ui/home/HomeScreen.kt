@@ -186,6 +186,8 @@ fun HomeScreen(
     onPickServer: (String) -> Unit = {},
     onOpenSpeedTest: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
+    onFreePsiphon: (() -> Unit)? = null,
+    onFreeTor: (() -> Unit)? = null,
 ) {
     val ui by connectionVm.ui.collectAsStateWithLifecycle()
     val live = ui.state == ConnectionState.Connected
@@ -225,6 +227,8 @@ fun HomeScreen(
                     onBrowseConfigs = onBrowseConfigs,
                     onOpenSpeedTest = onOpenSpeedTest,
                     onOpenMap = onOpenMap,
+                    onFreePsiphon = onFreePsiphon,
+                    onFreeTor = onFreeTor,
                     onRefreshInfo = { homeVm.refresh(force = true) },
                     onShowLogs = { showLogs = true },
                     onStatusTap = {
@@ -255,6 +259,8 @@ fun HomeScreen(
                     onPickServer = onPickServer,
                     onOpenSpeedTest = onOpenSpeedTest,
                     onOpenMap = onOpenMap,
+                    onFreePsiphon = onFreePsiphon,
+                    onFreeTor = onFreeTor,
                     onRefreshInfo = { homeVm.refresh(force = true) },
                     onSecretUnlocked = onSecretUnlocked,
                     onShowLogs = { showLogs = true },
@@ -294,6 +300,8 @@ fun HomeScreen(
                     onToggleConnection = onToggleConnection,
                     onBrowseConfigs = onBrowseConfigs,
                     onSecretUnlocked = onSecretUnlocked,
+                    onFreePsiphon = onFreePsiphon,
+                    onFreeTor = onFreeTor,
                     onShowLogs = { showLogs = true },
                     onBurst = {
                         burst++
@@ -559,6 +567,11 @@ fun HomeScreen(
                         compact = compact,
                     )
                 }
+                Spacer(Modifier.height(12.dp))
+                FreeToolsRow(
+                    onPsiphon = onFreePsiphon,
+                    onTor = onFreeTor,
+                )
                 Spacer(Modifier.height(12.dp))
             }
         }

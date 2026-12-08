@@ -42,7 +42,7 @@ import com.prolinux.vpn.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val TELEGRAM_URL = "https://t.me/ProLinuxVpn"
+private const val TELEGRAM_URL = "https://t.me/ProLinuxShop"
 private const val SUPPORT_URL = "https://t.me/ProLinuxsupport"
 private const val GITHUB_URL = "https://github.com/ProLinuxVpn"
 private const val APP_SOURCE_URL = "https://github.com/ProLinuxVpn/ZedSecure"
@@ -63,7 +63,7 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
         SettingsGroup(stringResource(Res.string.about_community)) {
             SettingsMenuRow(
                 title = stringResource(Res.string.about_telegram),
-                subtitle = "t.me/ProLinuxVpn",
+                subtitle = "t.me/ProLinuxShop",
                 art = SettingsArts.Telegram,
             ) { platform.openUri(TELEGRAM_URL) }
             SettingsMenuRow(

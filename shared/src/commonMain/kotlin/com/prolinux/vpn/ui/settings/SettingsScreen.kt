@@ -87,6 +87,7 @@ import com.prolinux.vpn.ui.platform.appVerticalScroll
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
     DnsProtocols, Tor, TorBridges, Ssh, Support, SpeedTest, Map, Privacy, Monitor, Ai, AiChat, NavBar, DnsScanner, About,
+    AdvancedHub, Logs,
 }
 
 @Composable
@@ -255,6 +256,26 @@ fun SettingsScreen(
             SettingsPage.Support -> SupportPage(contentPadding, modifier)
             SettingsPage.Privacy -> PrivacyPage(contentPadding, modifier)
             SettingsPage.Monitor -> LiveMonitorPage(contentPadding, modifier)
+            SettingsPage.AdvancedHub -> AdvancedHubPage(
+                settings = settings,
+                contentPadding = contentPadding,
+                modifier = modifier,
+                onOpen = { page = it },
+                onOpenVault = onOpenVault,
+                hasAi = ai != null,
+            )
+            SettingsPage.Logs -> SettingsPageScaffold(
+                title = stringResource(Res.string.logs_title),
+                art = SettingsArts.License,
+                contentPadding = contentPadding,
+                modifier = modifier,
+            ) {
+                com.prolinux.vpn.ui.home.LogPanel(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    fill = false,
+                    showTitle = false,
+                )
+            }
             SettingsPage.Ai -> ai?.let {
                 SettingsPageScaffold(
                     title = stringResource(Res.string.ai_title),
@@ -381,23 +402,6 @@ private fun RootPage(
                 stringResource(Res.string.summary_ui_settings),
                 art = SettingsArts.Appearance,
             ) { onOpen(SettingsPage.Ui) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_mode_settings),
-                stringResource(Res.string.summary_mode_settings),
-                art = SettingsArts.Mode,
-            ) { onOpen(SettingsPage.Mode) }
-            SettingsMenuRow(
-                stringResource(Res.string.monitor_title),
-                stringResource(Res.string.monitor_subtitle),
-                art = SettingsArts.Monitor,
-            ) { onOpen(SettingsPage.Monitor) }
-            if (hasAi) {
-                SettingsMenuRow(
-                    stringResource(Res.string.ai_title),
-                    stringResource(Res.string.ai_subtitle),
-                    art = SettingsArts.Ai,
-                ) { onOpen(SettingsPage.Ai) }
-            }
             if (onReplayTour != null) {
                 SettingsMenuRow(
                     stringResource(Res.string.tour_replay_title),
@@ -414,112 +418,13 @@ private fun RootPage(
             }
         }
 
-        SettingsGroup(
-            stringResource(Res.string.routing_title),
-            modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_ROUTING),
-        ) {
+        // Everything technical lives in one tidy Advanced page.
+        SettingsGroup {
             SettingsMenuRow(
-                stringResource(Res.string.routing_title),
-                stringResource(Res.string.routing_subtitle),
-                art = SettingsArts.Routing,
-            ) { onOpen(SettingsPage.Routing) }
-            SettingsMenuRow(
-                stringResource(Res.string.per_app_title),
-                if (settings.perAppProxyEnabled) {
-                    stringResource(Res.string.per_app_selected, settings.perAppPackages.size)
-                } else {
-                    stringResource(Res.string.per_app_mode_off)
-                },
-                art = SettingsArts.PerApp,
-            ) { onOpen(SettingsPage.PerApp) }
-            SettingsMenuRow(
-                stringResource(Res.string.assets_title),
-                stringResource(Res.string.assets_subtitle),
-                art = SettingsArts.Assets,
-            ) { onOpen(SettingsPage.Assets) }
-        }
-
-        SettingsGroup(
-            stringResource(Res.string.title_tunnels_settings),
-            modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_TUNNELS),
-        ) {
-            SettingsMenuRow(
-                stringResource(Res.string.title_dns_protocols),
-                stringResource(Res.string.summary_dns_protocols),
-                art = SettingsArts.Dns,
-            ) { onOpen(SettingsPage.DnsProtocols) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_tor_settings),
-                stringResource(Res.string.summary_tor_settings),
-                art = SettingsArts.Tor,
-            ) { onOpen(SettingsPage.Tor) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_ssh_settings),
-                stringResource(Res.string.summary_ssh_settings),
-                art = SettingsArts.Ssh,
-            ) { onOpen(SettingsPage.Ssh) }
-        }
-
-        SettingsGroup(
-            stringResource(Res.string.title_core_settings),
-            modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_CORE),
-        ) {
-            SettingsMenuRow(
-                stringResource(Res.string.title_vpn_settings),
-                stringResource(Res.string.summary_vpn_settings),
-                art = SettingsArts.Vpn,
-            ) { onOpen(SettingsPage.Vpn) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_core_settings),
-                stringResource(Res.string.summary_core_settings),
-                art = SettingsArts.Core,
-            ) { onOpen(SettingsPage.Core) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_mux_settings),
-                stringResource(Res.string.summary_mux_settings),
-                art = SettingsArts.Mux,
-            ) { onOpen(SettingsPage.Mux) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_fragment_settings),
-                stringResource(Res.string.summary_fragment_settings),
-                art = SettingsArts.Fragment,
-            ) { onOpen(SettingsPage.Fragment) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_singbox_settings),
-                stringResource(Res.string.summary_singbox_settings),
-                art = SettingsArts.SingBox,
-            ) { onOpen(SettingsPage.SingBox) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_observatory_settings),
-                stringResource(Res.string.summary_observatory_settings),
-                art = SettingsArts.Observatory,
-            ) { onOpen(SettingsPage.Observatory) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_advanced),
-                stringResource(Res.string.summary_advanced),
+                stringResource(Res.string.advanced_hub_title),
+                stringResource(Res.string.advanced_hub_subtitle),
                 art = SettingsArts.Advanced,
-            ) { onOpen(SettingsPage.Advanced) }
-        }
-
-        SettingsGroup(
-            stringResource(Res.string.settings_group_tools),
-            modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_TOOLS),
-        ) {
-            SettingsMenuRow(
-                stringResource(Res.string.map_title),
-                stringResource(Res.string.map_settings_sub),
-                art = SettingsArts.Map,
-            ) { onOpen(SettingsPage.Map) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_speedtest),
-                stringResource(Res.string.summary_speedtest),
-                art = SettingsArts.SpeedTest,
-            ) { onOpen(SettingsPage.SpeedTest) }
-            SettingsMenuRow(
-                stringResource(Res.string.dnsscan_title),
-                stringResource(Res.string.dnsscan_subtitle),
-                art = SettingsArts.Scanner,
-            ) { onOpen(SettingsPage.DnsScanner) }
+            ) { onOpen(SettingsPage.AdvancedHub) }
         }
 
         SettingsGroup(
@@ -567,6 +472,149 @@ private fun RootPage(
     }
 }
 
+@Composable
+private fun AdvancedHubPage(
+    settings: AppSettings,
+    contentPadding: PaddingValues,
+    modifier: Modifier,
+    onOpen: (SettingsPage) -> Unit,
+    onOpenVault: (() -> Unit)?,
+    hasAi: Boolean,
+) {
+    SettingsPageScaffold(
+        title = stringResource(Res.string.advanced_hub_title),
+        subtitle = stringResource(Res.string.advanced_hub_subtitle),
+        art = SettingsArts.Advanced,
+        contentPadding = contentPadding,
+        modifier = modifier,
+    ) {
+        SettingsGroup(stringResource(Res.string.advanced_group_network)) {
+            SettingsMenuRow(
+                stringResource(Res.string.title_dns_protocols),
+                stringResource(Res.string.summary_dns_protocols),
+                art = SettingsArts.Dns,
+            ) { onOpen(SettingsPage.DnsProtocols) }
+            SettingsMenuRow(
+                stringResource(Res.string.routing_title),
+                stringResource(Res.string.routing_subtitle),
+                art = SettingsArts.Routing,
+            ) { onOpen(SettingsPage.Routing) }
+            SettingsMenuRow(
+                stringResource(Res.string.per_app_title),
+                if (settings.perAppProxyEnabled) {
+                    stringResource(Res.string.per_app_selected, settings.perAppPackages.size)
+                } else {
+                    stringResource(Res.string.per_app_mode_off)
+                },
+                art = SettingsArts.PerApp,
+            ) { onOpen(SettingsPage.PerApp) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_mode_settings),
+                stringResource(Res.string.summary_mode_settings),
+                art = SettingsArts.Mode,
+            ) { onOpen(SettingsPage.Mode) }
+            SettingsMenuRow(
+                stringResource(Res.string.assets_title),
+                stringResource(Res.string.assets_subtitle),
+                art = SettingsArts.Assets,
+            ) { onOpen(SettingsPage.Assets) }
+            SettingsMenuRow(
+                stringResource(Res.string.dnsscan_title),
+                stringResource(Res.string.dnsscan_subtitle),
+                art = SettingsArts.Scanner,
+            ) { onOpen(SettingsPage.DnsScanner) }
+        }
+
+        SettingsGroup(stringResource(Res.string.advanced_group_core)) {
+            SettingsMenuRow(
+                stringResource(Res.string.title_vpn_settings),
+                stringResource(Res.string.summary_vpn_settings),
+                art = SettingsArts.Vpn,
+            ) { onOpen(SettingsPage.Vpn) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_core_settings),
+                stringResource(Res.string.summary_core_settings),
+                art = SettingsArts.Core,
+            ) { onOpen(SettingsPage.Core) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_mux_settings),
+                stringResource(Res.string.summary_mux_settings),
+                art = SettingsArts.Mux,
+            ) { onOpen(SettingsPage.Mux) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_fragment_settings),
+                stringResource(Res.string.summary_fragment_settings),
+                art = SettingsArts.Fragment,
+            ) { onOpen(SettingsPage.Fragment) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_singbox_settings),
+                stringResource(Res.string.summary_singbox_settings),
+                art = SettingsArts.SingBox,
+            ) { onOpen(SettingsPage.SingBox) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_observatory_settings),
+                stringResource(Res.string.summary_observatory_settings),
+                art = SettingsArts.Observatory,
+            ) { onOpen(SettingsPage.Observatory) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_advanced),
+                stringResource(Res.string.summary_advanced),
+                art = SettingsArts.Advanced,
+            ) { onOpen(SettingsPage.Advanced) }
+        }
+
+        SettingsGroup(stringResource(Res.string.advanced_group_privacy)) {
+            SettingsMenuRow(
+                stringResource(Res.string.title_tor_settings),
+                stringResource(Res.string.summary_tor_settings),
+                art = SettingsArts.Tor,
+            ) { onOpen(SettingsPage.Tor) }
+            SettingsMenuRow(
+                stringResource(Res.string.title_ssh_settings),
+                stringResource(Res.string.summary_ssh_settings),
+                art = SettingsArts.Ssh,
+            ) { onOpen(SettingsPage.Ssh) }
+        }
+
+        SettingsGroup(stringResource(Res.string.settings_group_tools)) {
+            SettingsMenuRow(
+                stringResource(Res.string.title_speedtest),
+                stringResource(Res.string.summary_speedtest),
+                art = SettingsArts.SpeedTest,
+            ) { onOpen(SettingsPage.SpeedTest) }
+            SettingsMenuRow(
+                stringResource(Res.string.map_title),
+                stringResource(Res.string.map_settings_sub),
+                art = SettingsArts.Map,
+            ) { onOpen(SettingsPage.Map) }
+            SettingsMenuRow(
+                stringResource(Res.string.logs_title),
+                null,
+                art = SettingsArts.License,
+            ) { onOpen(SettingsPage.Logs) }
+            SettingsMenuRow(
+                stringResource(Res.string.monitor_title),
+                stringResource(Res.string.monitor_subtitle),
+                art = SettingsArts.Monitor,
+            ) { onOpen(SettingsPage.Monitor) }
+            if (hasAi) {
+                SettingsMenuRow(
+                    stringResource(Res.string.ai_title),
+                    stringResource(Res.string.ai_subtitle),
+                    art = SettingsArts.Ai,
+                ) { onOpen(SettingsPage.Ai) }
+            }
+            onOpenVault?.let { open ->
+                SettingsMenuRow(
+                    stringResource(Res.string.vault_title),
+                    stringResource(Res.string.vault_intro_title),
+                    art = SettingsArts.Vault,
+                ) { open() }
+            }
+        }
+    }
+}
+
 private class GlassEntry(
     val title: String,
     val value: String?,
@@ -593,50 +641,15 @@ private fun GlassRoot(
     var checking by androidx.compose.runtime.remember { mutableStateOf(false) }
     val fromPlay = platform.distribution == Distribution.PlayStore
     val query = com.prolinux.vpn.ui.glass.LocalGlassSearch.current?.query?.trim().orEmpty()
-    val modeName = stringResource(
-        when (settings.runMode) {
-            com.prolinux.vpn.domain.model.RunMode.Vpn -> Res.string.bento_live_mode_vpn
-            com.prolinux.vpn.domain.model.RunMode.ProxyOnly -> Res.string.bento_live_mode_proxy
-            com.prolinux.vpn.domain.model.RunMode.SystemProxy -> Res.string.bento_live_mode_system
-        },
-    )
-    val perAppValue = if (settings.perAppProxyEnabled) {
-        stringResource(Res.string.per_app_selected, settings.perAppPackages.size)
-    } else {
-        stringResource(Res.string.per_app_mode_off)
-    }
     val groups = listOf(
-        listOf(
-            GlassEntry(stringResource(Res.string.title_mode_settings), modeName, SettingsArts.Mode, listOf(stringResource(Res.string.summary_mode_settings))) { onOpen(SettingsPage.Mode) },
-            GlassEntry(stringResource(Res.string.title_vpn_settings), null, SettingsArts.Vpn, listOf(stringResource(Res.string.summary_vpn_settings), "MTU", "IPv6", "TUN")) { onOpen(SettingsPage.Vpn) },
-            GlassEntry(stringResource(Res.string.title_core_settings), null, SettingsArts.Core, listOf(stringResource(Res.string.summary_core_settings))) { onOpen(SettingsPage.Core) },
-            GlassEntry(stringResource(Res.string.routing_title), null, SettingsArts.Routing, listOf(stringResource(Res.string.routing_subtitle))) { onOpen(SettingsPage.Routing) },
-            GlassEntry(stringResource(Res.string.title_dns_protocols), null, SettingsArts.Dns, listOf(stringResource(Res.string.summary_dns_protocols), "DNS")) { onOpen(SettingsPage.DnsProtocols) },
-            GlassEntry(stringResource(Res.string.per_app_title), perAppValue, SettingsArts.PerApp, emptyList()) { onOpen(SettingsPage.PerApp) },
-            GlassEntry(stringResource(Res.string.assets_title), null, SettingsArts.Assets, listOf(stringResource(Res.string.assets_subtitle))) { onOpen(SettingsPage.Assets) },
-        ),
-        listOf(
-            GlassEntry(stringResource(Res.string.title_mux_settings), null, SettingsArts.Mux, listOf(stringResource(Res.string.summary_mux_settings))) { onOpen(SettingsPage.Mux) },
-            GlassEntry(stringResource(Res.string.title_fragment_settings), null, SettingsArts.Fragment, listOf(stringResource(Res.string.summary_fragment_settings))) { onOpen(SettingsPage.Fragment) },
-            GlassEntry(stringResource(Res.string.title_singbox_settings), null, SettingsArts.SingBox, listOf(stringResource(Res.string.summary_singbox_settings))) { onOpen(SettingsPage.SingBox) },
-            GlassEntry(stringResource(Res.string.title_observatory_settings), null, SettingsArts.Observatory, listOf(stringResource(Res.string.summary_observatory_settings))) { onOpen(SettingsPage.Observatory) },
-            GlassEntry(stringResource(Res.string.title_tor_settings), null, SettingsArts.Tor, listOf(stringResource(Res.string.summary_tor_settings))) { onOpen(SettingsPage.Tor) },
-            GlassEntry(stringResource(Res.string.title_ssh_settings), null, SettingsArts.Ssh, listOf(stringResource(Res.string.summary_ssh_settings))) { onOpen(SettingsPage.Ssh) },
-            GlassEntry(stringResource(Res.string.title_advanced), null, SettingsArts.Advanced, listOf(stringResource(Res.string.summary_advanced))) { onOpen(SettingsPage.Advanced) },
-        ),
         buildList {
             add(GlassEntry(stringResource(Res.string.title_ui_settings), stringResource(Res.string.glass_design_name), SettingsArts.Appearance, listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.home_design_title))) { onOpen(SettingsPage.Ui) })
-            add(GlassEntry(stringResource(Res.string.nav_style_title), null, SettingsArts.Mode, listOf(navTabsSummary(settings))) { onOpen(SettingsPage.NavBar) })
-            add(GlassEntry(stringResource(Res.string.monitor_title), null, SettingsArts.Monitor, listOf(stringResource(Res.string.monitor_subtitle))) { onOpen(SettingsPage.Monitor) })
-            if (hasAi) add(GlassEntry(stringResource(Res.string.ai_title), null, SettingsArts.Ai, listOf(stringResource(Res.string.ai_subtitle))) { onOpen(SettingsPage.Ai) })
             if (onReplayTour != null) add(GlassEntry(stringResource(Res.string.tour_replay_title), null, SettingsArts.Tour, listOf(stringResource(Res.string.tour_replay_subtitle))) { onReplayTour() })
             if (onReplaySetup != null) add(GlassEntry(stringResource(Res.string.onb_replay_title), null, SettingsArts.Setup, listOf(stringResource(Res.string.onb_replay_sub))) { onReplaySetup() })
         },
         buildList {
-            add(GlassEntry(stringResource(Res.string.title_speedtest), null, SettingsArts.SpeedTest, listOf(stringResource(Res.string.summary_speedtest))) { onOpen(SettingsPage.SpeedTest) })
-            add(GlassEntry(stringResource(Res.string.map_title), null, SettingsArts.Map, listOf(stringResource(Res.string.map_settings_sub))) { onOpen(SettingsPage.Map) })
-            add(GlassEntry(stringResource(Res.string.dnsscan_title), null, SettingsArts.Scanner, listOf(stringResource(Res.string.dnsscan_subtitle), "DNS", "resolver")) { onOpen(SettingsPage.DnsScanner) })
-            if (onOpenVault != null) add(GlassEntry(stringResource(Res.string.nav_locked), null, SettingsArts.Vault, emptyList()) { onOpenVault() })
+            // Everything technical lives in one tidy Advanced page.
+            add(GlassEntry(stringResource(Res.string.advanced_hub_title), null, SettingsArts.Advanced, listOf(stringResource(Res.string.advanced_hub_subtitle), "DNS", "Tor", "VPN", "SSH", "routing", "core", "proxy", "logs", "speed")) { onOpen(SettingsPage.AdvancedHub) })
         },
         listOf(
             GlassEntry(stringResource(Res.string.support_title), null, SettingsArts.Support, listOf(stringResource(Res.string.support_subtitle))) { onOpen(SettingsPage.Support) },
@@ -802,28 +815,6 @@ private fun BentoRoot(
             com.prolinux.vpn.domain.model.BentoPalette.Berry -> Res.string.bento_palette_berry
         },
     )
-    val modeName = stringResource(
-        when (settings.runMode) {
-            com.prolinux.vpn.domain.model.RunMode.Vpn -> Res.string.bento_live_mode_vpn
-            com.prolinux.vpn.domain.model.RunMode.ProxyOnly -> Res.string.bento_live_mode_proxy
-            com.prolinux.vpn.domain.model.RunMode.SystemProxy -> Res.string.bento_live_mode_system
-        },
-    )
-    val vpnLive = stringResource(Res.string.bento_live_vpn, settings.vpnMtu, if (settings.useZepTun) "zeptun" else "hev") +
-        if (settings.killSwitch) " · " + stringResource(Res.string.bento_live_kill) else ""
-    val ruleCount = com.prolinux.vpn.domain.config.RoutingMigration.effectiveRulesets(settings).count { it.enabled }
-    val dnsLive = if (settings.remoteDnsMode == "custom" && settings.remoteDnsPrimary.isNotBlank()) {
-        settings.remoteDnsPrimary
-    } else {
-        stringResource(Res.string.summary_dns_protocols)
-    }
-    val torLive = stringResource(
-        when (settings.torBridgesMode) {
-            "default" -> Res.string.tor_bridges_default
-            "own" -> Res.string.tor_bridges_own
-            else -> Res.string.tor_bridges_none
-        },
-    )
     val entries = buildList {
         add(com.prolinux.vpn.ui.bento.BentoHubEntry(
             key = "appearance",
@@ -848,183 +839,14 @@ private fun BentoRoot(
             ),
             tourKey = TourTargets.SETTINGS_LOOK,
         ) { onOpen(SettingsPage.Ui) })
+        // Everything technical lives in one tidy Advanced page.
         add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "vpn",
-            title = stringResource(Res.string.title_vpn_settings),
-            summary = if (live) vpnLive else stringResource(Res.string.summary_vpn_settings),
-            art = SettingsArts.Vpn,
-            keywords = listOf(
-                stringResource(Res.string.kill_switch),
-                stringResource(Res.string.title_pref_vpn_mtu),
-                stringResource(Res.string.title_pref_ipv6_enabled),
-                stringResource(Res.string.title_pref_vpn_bypass_lan),
-                stringResource(Res.string.title_pref_vpn_dns),
-                stringResource(Res.string.title_pref_vpn_interface_address),
-                stringResource(Res.string.tun_engine_title),
-                stringResource(Res.string.battery_opt_title),
-                stringResource(Res.string.title_pref_local_dns_enabled),
-                stringResource(Res.string.title_pref_fake_dns_enabled),
-                stringResource(Res.string.bento_net_change_title),
-                "MTU", "IPv6", "TUN",
-            ),
-            tourKey = TourTargets.SETTINGS_CORE,
-        ) { onOpen(SettingsPage.Vpn) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "dns",
-            title = stringResource(Res.string.title_dns_protocols),
-            summary = if (live) dnsLive else stringResource(Res.string.summary_dns_protocols),
-            art = SettingsArts.Dns,
-            keywords = listOf(stringResource(Res.string.dns_override), "DNS", "DoH", "DoT"),
-            tourKey = TourTargets.SETTINGS_TUNNELS,
-        ) { onOpen(SettingsPage.DnsProtocols) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "routing",
-            title = stringResource(Res.string.routing_title),
-            summary = if (live) stringResource(Res.string.bento_live_rules, ruleCount) else stringResource(Res.string.routing_subtitle),
-            art = SettingsArts.Routing,
-            keywords = listOf("geoip", "geosite"),
-            tourKey = TourTargets.SETTINGS_ROUTING,
-        ) { onOpen(SettingsPage.Routing) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "tor",
-            title = stringResource(Res.string.title_tor_settings),
-            summary = if (live) torLive else stringResource(Res.string.summary_tor_settings),
-            art = SettingsArts.Tor,
-            keywords = listOf("Snowflake", "obfs4", "meek", "webtunnel"),
-        ) { onOpen(SettingsPage.Tor) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "speed-test",
-            title = stringResource(Res.string.title_speedtest),
-            summary = stringResource(Res.string.summary_speedtest),
-            art = SettingsArts.SpeedTest,
-        ) { onOpen(SettingsPage.SpeedTest) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "dns-scanner",
-            title = stringResource(Res.string.dnsscan_title),
-            summary = stringResource(Res.string.dnsscan_subtitle),
-            art = SettingsArts.Scanner,
-        ) { onOpen(SettingsPage.DnsScanner) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "monitor",
-            title = stringResource(Res.string.monitor_title),
-            summary = stringResource(Res.string.monitor_subtitle),
-            art = SettingsArts.Monitor,
-        ) { onOpen(SettingsPage.Monitor) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "per-app",
-            title = stringResource(Res.string.per_app_title),
-            summary = if (settings.perAppProxyEnabled) {
-                stringResource(Res.string.per_app_selected, settings.perAppPackages.size)
-            } else {
-                stringResource(Res.string.per_app_mode_off)
-            },
-            art = SettingsArts.PerApp,
-        ) { onOpen(SettingsPage.PerApp) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "core",
-            title = stringResource(Res.string.title_core_settings),
-            summary = stringResource(Res.string.summary_core_settings),
-            art = SettingsArts.Core,
-            keywords = listOf(
-                stringResource(Res.string.title_pref_sniffing_enabled),
-                stringResource(Res.string.title_pref_route_only_enabled),
-                stringResource(Res.string.title_pref_remote_dns),
-                stringResource(Res.string.title_pref_domestic_dns),
-                stringResource(Res.string.dns_region_title),
-                stringResource(Res.string.title_pref_dns_hosts),
-                stringResource(Res.string.title_pref_enable_local_proxy),
-                stringResource(Res.string.title_pref_local_proxy_port),
-                stringResource(Res.string.title_pref_proxy_sharing_enabled),
-                stringResource(Res.string.title_pref_lan_auth),
-                stringResource(Res.string.title_pref_use_system_ca),
-                stringResource(Res.string.bento_proxy_auth_title),
-            ),
-        ) { onOpen(SettingsPage.Core) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "mode",
-            title = stringResource(Res.string.title_mode_settings),
-            summary = if (live) modeName else stringResource(Res.string.summary_mode_settings),
-            art = SettingsArts.Mode,
-        ) { onOpen(SettingsPage.Mode) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "sing-box",
-            title = stringResource(Res.string.title_singbox_settings),
-            summary = stringResource(Res.string.summary_singbox_settings),
-            art = SettingsArts.SingBox,
-        ) { onOpen(SettingsPage.SingBox) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "ssh",
-            title = stringResource(Res.string.title_ssh_settings),
-            summary = stringResource(Res.string.summary_ssh_settings),
-            art = SettingsArts.Ssh,
-        ) { onOpen(SettingsPage.Ssh) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "map",
-            title = stringResource(Res.string.map_title),
-            summary = stringResource(Res.string.map_settings_sub),
-            art = SettingsArts.Map,
-            tourKey = TourTargets.SETTINGS_TOOLS,
-        ) { onOpen(SettingsPage.Map) })
-        onOpenVault?.let { open ->
-            add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-                key = "vault",
-                title = stringResource(Res.string.vault_title),
-                summary = stringResource(Res.string.vault_intro_title),
-                art = SettingsArts.Vault,
-            ) { open() })
-        }
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "mux",
-            title = stringResource(Res.string.title_mux_settings),
-            summary = stringResource(Res.string.summary_mux_settings),
-            art = SettingsArts.Mux,
-            keywords = listOf(
-                stringResource(Res.string.title_pref_mux_enabled),
-                stringResource(Res.string.title_pref_mux_concurrency),
-                stringResource(Res.string.title_pref_mux_xudp_concurrency),
-            ),
-        ) { onOpen(SettingsPage.Mux) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "fragment",
-            title = stringResource(Res.string.title_fragment_settings),
-            summary = stringResource(Res.string.summary_fragment_settings),
-            art = SettingsArts.Fragment,
-            keywords = listOf(
-                stringResource(Res.string.title_pref_fragment_enabled),
-                stringResource(Res.string.title_pref_fragment_packets),
-                stringResource(Res.string.title_pref_fragment_length),
-                stringResource(Res.string.title_pref_fragment_interval),
-            ),
-        ) { onOpen(SettingsPage.Fragment) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "observatory",
-            title = stringResource(Res.string.title_observatory_settings),
-            summary = stringResource(Res.string.summary_observatory_settings),
-            art = SettingsArts.Observatory,
-        ) { onOpen(SettingsPage.Observatory) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "advanced",
-            title = stringResource(Res.string.title_advanced),
-            summary = stringResource(Res.string.summary_advanced),
+            key = "advanced-hub",
+            title = stringResource(Res.string.advanced_hub_title),
+            summary = stringResource(Res.string.advanced_hub_subtitle),
             art = SettingsArts.Advanced,
-            keywords = listOf(
-                stringResource(Res.string.title_pref_is_booted),
-                stringResource(Res.string.title_pref_delay_test_url),
-                stringResource(Res.string.title_pref_real_ping_concurrency),
-                stringResource(Res.string.title_pref_ip_api_url),
-                stringResource(Res.string.title_pref_auto_test_after_update),
-                stringResource(Res.string.title_pref_auto_remove_invalid),
-                stringResource(Res.string.title_pref_auto_sort_after_test),
-                stringResource(Res.string.bento_detect_location_title),
-            ),
-        ) { onOpen(SettingsPage.Advanced) })
-        add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-            key = "assets",
-            title = stringResource(Res.string.assets_title),
-            summary = stringResource(Res.string.assets_subtitle),
-            art = SettingsArts.Assets,
-            keywords = listOf(stringResource(Res.string.title_pref_geo_files_source)),
-        ) { onOpen(SettingsPage.Assets) })
+            keywords = listOf("DNS", "Tor", "VPN", "SSH", "routing", "core", "proxy", "logs", "speed"),
+        ) { onOpen(SettingsPage.AdvancedHub) })
         add(com.prolinux.vpn.ui.bento.BentoHubEntry(
             key = "support",
             title = stringResource(Res.string.support_title),
@@ -1032,14 +854,6 @@ private fun BentoRoot(
             art = SettingsArts.Support,
             tourKey = TourTargets.SETTINGS_SUPPORT,
         ) { onOpen(SettingsPage.Support) })
-        if (hasAi) {
-            add(com.prolinux.vpn.ui.bento.BentoHubEntry(
-                key = "ai",
-                title = stringResource(Res.string.ai_title),
-                summary = stringResource(Res.string.ai_subtitle),
-                art = SettingsArts.Ai,
-            ) { onOpen(SettingsPage.Ai) })
-        }
         if (onReplayTour != null) {
             add(com.prolinux.vpn.ui.bento.BentoHubEntry(
                 key = "tour",

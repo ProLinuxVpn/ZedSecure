@@ -155,6 +155,8 @@ internal fun PixelHome(
     onToggleConnection: () -> Unit,
     onBrowseConfigs: () -> Unit,
     onSecretUnlocked: () -> Unit,
+    onFreePsiphon: (() -> Unit)? = null,
+    onFreeTor: (() -> Unit)? = null,
     onShowLogs: () -> Unit,
     onBurst: () -> Unit,
     onStatusTap: () -> Unit,
@@ -307,6 +309,11 @@ internal fun PixelHome(
                         totalDownload = ui.totalDownload,
                         totalUpload = ui.totalUpload,
                         modifier = Modifier.tourTarget(TourTargets.TRAFFIC),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    FreeToolsRow(
+                        onPsiphon = onFreePsiphon,
+                        onTor = onFreeTor,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
