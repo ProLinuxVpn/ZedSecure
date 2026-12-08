@@ -1,1 +1,3 @@
-UHJvTGludXggcmVicmFuZCBwYXlsb2FkIG1hcmtlciDigJQgdGhlIHVucGFjayB3b3JrZmxvdyBkb3dubG9hZHMgdGhlIGRpZmYgYXJjaGl2ZSBmcm9tIE11c2Ugc3RvcmFnZSBhbmQgYXBwbGllcyBpdC4KClRyaWdnZXI6IFVJIHNpbXBsaWZpY2F0aW9uICsgU3VwcG9ydCBmaXggKG5vIFdhcnAgb24gSG9tZSkg4oCUIDIwMjYtMTItMDkgMDI6MDIgVGVocmFuCg==
+ProLinux rebrand payload marker — the unpack workflow downloads the diff archive from Muse storage and applies it.
+
+Trigger: UI simplification + Support fix (no Warp on Home) — retry, 2026-12-09 02:21 Tehran
