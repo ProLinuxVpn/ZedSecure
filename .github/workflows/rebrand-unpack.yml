@@ -1,56 +1,46 @@
-# re-trigger after HevTunCore import fix
 name: Unpack ProLinux rebrand
 on:
   push:
-    branches: [main]
     paths:
-      - '.github/workflows/rebrand-unpack.yml'
+      - '.prolinux-rebrand/**'
+  workflow_dispatch:
+
 permissions:
   contents: write
+  workflows: write
+
 jobs:
   unpack:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repo
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Download and extract rebrand archive
+      - name: Check marker file
+        id: marker
+        run: |
+          if [ -f .prolinux-rebrand/marker.txt ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Stop if marker missing
+        if: steps.marker.outputs.found != 'true'
+        run: echo "No marker file — nothing to unpack."
+      - name: Unpack rebrand
+        if: steps.marker.outputs.found == 'true'
         run: |
           set -e
-          curl -L "https://muse.ai/files/1360533007153173/2106317043344148/tywtutdqx2t7z80852ju6nga/prolinux-diff.tar.gz" -o /tmp/rebrand.tar.gz
-          tar -tzf /tmp/rebrand.tar.gz | wc -l
-          tar -xzf /tmp/rebrand.tar.gz
-      - name: Remove stale old-brand files
-        run: |
-          set -e
-          rm -rf app/src/main/java/dev/cluvex
-          rm -rf shared/src/commonMain/kotlin/dev/cluvex
-          rm -rf shared/src/androidMain/kotlin/dev/cluvex
-          rm -rf shared/src/desktopMain/kotlin/dev/cluvex
-          rm -rf shared/src/jvmMain/kotlin/dev/cluvex
-          rm -rf desktop/src/main/kotlin/dev/cluvex
-          rm -f app/src/main/res/drawable/ic_tile_zed.xml
-          rm -f app/src/main/res/mipmap-hdpi/ic_launcher.webp app/src/main/res/mipmap-hdpi/ic_launcher_round.webp
-          rm -f app/src/main/res/mipmap-mdpi/ic_launcher.webp app/src/main/res/mipmap-mdpi/ic_launcher_round.webp
-          rm -f app/src/main/res/mipmap-xhdpi/ic_launcher.webp app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp
-          rm -f app/src/main/res/mipmap-xxhdpi/ic_launcher.webp app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp
-          rm -f app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp
-          rm -f app/src/main/res/xml/appwidget_zed.xml app/src/main/res/xml/appwidget_zed_toggle.xml
-          rm -f desktop/icons/zedsecure.icns desktop/icons/zedsecure.ico desktop/icons/zedsecure.png desktop/icons/zedsecure.svg
-          rm -f shared/src/commonMain/composeResources/drawable/ic_zed_glyph.xml shared/src/commonMain/composeResources/drawable/ic_zed_mark.xml
-          rm -f .prolinux-push-check.txt
-      - name: Verify rebrand landed
-        run: |
-          set -e
-          [ -d app/src/main/java/com/prolinux/vpn ]
-          [ -f app/src/main/java/dev/zeptun/Zeptun.kt ]
-          [ -f app/src/main/java/dev/amirzr/flutter_v2ray_client/v2ray/core/HevTunCore.kt ]
-          if grep -rq "dev.cluvex" app/src shared/src --include="*.kt" --include="*.kts" --include="*.xml"; then echo "old package refs remain"; exit 1; fi
-      - name: Commit rebrand
+          chmod +x tools/unpack-rebrand.sh
+          ./tools/unpack-rebrand.sh
+      - name: Push unpacked files
+        if: steps.marker.outputs.found == 'true'
         run: |
           set -e
           git config user.name "ProLinuxVpn"
-          git config user.email "mhdyzadhm264@gmail.com"
+          git config user.email "prolinuxvpn@gmail.com"
           git add -A
-          git commit -m "Rebrand ZedSecure as ProLinux VPN (com.prolinux.vpn)" || echo "nothing to commit"
-          git push
+          git diff --cached --quiet && { echo "No changes to commit"; exit 0; }
+          git commit -m "Rebrand ZedSecure as ProLinux VPN (com.prolinux.vpn)"
+          git push origin HEAD:main
