@@ -1,0 +1,1 @@
+ProLinux rebrand payload marker — the unpack workflow downloads the diff archive from Muse storage and applies it.
