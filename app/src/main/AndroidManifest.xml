@@ -24,7 +24,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <application
-        android:name=".ZedSecureApp"
+        android:name=".ProLinuxApp"
         android:allowBackup="false"
         android:banner="@drawable/tv_banner"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -34,12 +34,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.ZedSecure">
+        android:theme="@style/Theme.ProLinux">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.ZedSecure"
+            android:theme="@style/Theme.ProLinux"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -75,7 +75,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="zedsecure" />
+                <data android:scheme="prolinux" />
                 <data android:scheme="v2rayng" />
                 <data android:scheme="hiddify" />
                 <data android:scheme="sing-box" />
@@ -111,7 +111,7 @@
         </provider>
 
         <service
-            android:name=".core.ZedVpnService"
+            android:name=".core.ProLinuxVpnService"
             android:exported="false"
             android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_VPN_SERVICE">
@@ -153,19 +153,19 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver
-            android:name=".core.ZedWidgetProvider"
+            android:name=".core.ProLinuxWidgetProvider"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="dev.cluvex.zedsecure.widget.TOGGLE" />
+                <action android:name="com.prolinux.vpn.widget.TOGGLE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/appwidget_zed" />
+                android:resource="@xml/appwidget_prolinux" />
         </receiver>
 
         <receiver
-            android:name=".core.ZedWidgetToggleProvider"
+            android:name=".core.ProLinuxWidgetToggleProvider"
             android:exported="false"
             android:label="@string/widget_toggle_label">
             <intent-filter>
@@ -173,13 +173,13 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/appwidget_zed_toggle" />
+                android:resource="@xml/appwidget_prolinux_toggle" />
         </receiver>
 
         <service
-            android:name=".core.ZedTileService"
+            android:name=".core.ProLinuxTileService"
             android:exported="true"
-            android:icon="@drawable/ic_tile_zed"
+            android:icon="@drawable/ic_tile_prolinux"
             android:label="@string/tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
@@ -194,7 +194,7 @@
             android:name=".qr.QrScanActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.ZedSecure" />
+            android:theme="@style/Theme.ProLinux" />
     </application>
 
 </manifest>

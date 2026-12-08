@@ -17,7 +17,7 @@ kotlin {
     }
 }
 
-val zedVersion = project.property("zedsecure.versionName") as String
+val zedVersion = project.property("prolinux.versionName") as String
 
 val generateVersion = tasks.register("generateVersion") {
     val out = layout.buildDirectory.dir("generated/version")
@@ -25,10 +25,10 @@ val generateVersion = tasks.register("generateVersion") {
     inputs.property("version", version)
     outputs.dir(out)
     doLast {
-        val dir = out.get().asFile.resolve("dev/cluvex/zedsecure/desktop")
+        val dir = out.get().asFile.resolve("com/prolinux/vpn/desktop")
         dir.mkdirs()
         dir.resolve("BuildVersion.kt").writeText(
-            "package dev.cluvex.zedsecure.desktop\n\ninternal const val BUILD_VERSION = \"$version\"\n",
+            "package com.prolinux.vpn.desktop\n\ninternal const val BUILD_VERSION = \"$version\"\n",
         )
     }
 }
@@ -52,7 +52,7 @@ tasks.withType<Test>().configureEach {
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-        showStandardStreams = System.getenv("ZEDSECURE_LIVE_TUN") == "1"
+        showStandardStreams = System.getenv("PROLINUX_LIVE_TUN") == "1"
     }
 }
 
@@ -76,7 +76,7 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "dev.cluvex.zedsecure.desktop.GuiKt"
+        mainClass = "com.prolinux.vpn.desktop.GuiKt"
         jvmArgs += listOf("-XX:TieredStopAtLevel=1")
         if (System.getProperty("os.name").startsWith("Linux")) {
             jvmArgs += listOf("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
@@ -84,24 +84,24 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Msi, TargetFormat.Dmg)
             modules("java.net.http", "jdk.localedata")
-            packageName = "ZedSecure"
+            packageName = "ProLinux"
             packageVersion = zedVersion
-            description = "ZedSecure VPN client"
-            vendor = "Cluvex Studio"
+            description = "ProLinux VPN client"
+            vendor = "ProLinux"
             linux {
-                iconFile.set(project.file("icons/zedsecure.png"))
-                packageName = "zedsecure"
+                iconFile.set(project.file("icons/prolinux.png"))
+                packageName = "prolinux"
                 menuGroup = "Network"
                 shortcut = true
             }
             windows {
-                iconFile.set(project.file("icons/zedsecure.ico"))
-                menuGroup = "ZedSecure"
+                iconFile.set(project.file("icons/prolinux.ico"))
+                menuGroup = "ProLinux"
                 shortcut = true
             }
             macOS {
-                iconFile.set(project.file("icons/zedsecure.icns"))
-                bundleID = "dev.cluvex.zedsecure"
+                iconFile.set(project.file("icons/prolinux.icns"))
+                bundleID = "com.prolinux.vpn"
                 minimumSystemVersion = "12.0"
             }
         }

@@ -17,18 +17,18 @@ val keystoreProperties = Properties().apply {
 val hasReleaseKeystore = keystorePropertiesFile.exists()
 
 android {
-    namespace = "dev.cluvex.zedsecure"
+    namespace = "com.prolinux.vpn"
 
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.zedsecure.vpn"
+        applicationId = "com.prolinux.vpn"
         minSdk = 24
         targetSdk = 36
-        versionCode = (project.property("zedsecure.versionCode") as String).toInt()
-        versionName = project.property("zedsecure.versionName") as String
+        versionCode = (project.property("prolinux.versionCode") as String).toInt()
+        versionName = project.property("prolinux.versionName") as String
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -83,7 +83,7 @@ android {
             isEnable = !buildingBundle
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 

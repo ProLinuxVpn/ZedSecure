@@ -15,7 +15,7 @@ kotlin {
     }
 
     android {
-        namespace = "dev.cluvex.zedsecure.shared"
+        namespace = "com.prolinux.vpn.shared"
         compileSdk = 37
         minSdk = 24
     }
@@ -83,12 +83,12 @@ configurations.configureEach {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "dev.cluvex.zedsecure.shared.resources"
+    packageOfResClass = "com.prolinux.vpn.shared.resources"
     generateResClass = always
 }
 
 tasks.register<Copy>("copyComposeResForAndroid") {
     dependsOn("prepareComposeResourcesTaskForCommonMain")
     from(layout.buildDirectory.dir("generated/compose/resourceGenerator/preparedResources/commonMain/composeResources"))
-    into(layout.buildDirectory.dir("composeResForAndroid/composeResources/dev.cluvex.zedsecure.shared.resources"))
+    into(layout.buildDirectory.dir("composeResForAndroid/composeResources/com.prolinux.vpn.shared.resources"))
 }

@@ -1,26 +1,26 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="104" alt="ZedSecure">
+  <img src="docs/assets/icon.png" width="104" alt="ProLinux">
 </p>
 
-<h1 align="center">ZedSecure</h1>
+<h1 align="center">ProLinux</h1>
 
 <p align="center">あらゆる抜け道を、ひとつのアプリに。</p>
 
 <p align="center">
-  <a href="https://github.com/CluvexStudio/ZedSecure/releases/latest"><img src="https://img.shields.io/github/v/release/CluvexStudio/ZedSecure?style=flat-square&color=C7F24E&labelColor=15170B&label=release" alt="最新リリース"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.zedsecure.vpn"><img src="https://img.shields.io/badge/Google%20Play-install-C7F24E?style=flat-square&labelColor=15170B" alt="Google Play"></a>
-  <img src="https://img.shields.io/badge/Android%20%C2%B7%20Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-C7F24E?style=flat-square&labelColor=15170B" alt="Android、Linux、Windows、macOS">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-C7F24E?style=flat-square&labelColor=15170B" alt="AGPL-3.0"></a>
+  <a href="https://github.com/ProLinuxVpn/ZedSecure/releases/latest"><img src="https://img.shields.io/github/v/release/ProLinuxVpn/ZedSecure?style=flat-square&color=14B8A6&labelColor=0A1628&label=release" alt="最新リリース"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.prolinux.vpn"><img src="https://img.shields.io/badge/Google%20Play-install-14B8A6?style=flat-square&labelColor=0A1628" alt="Google Play"></a>
+  <img src="https://img.shields.io/badge/Android%20%C2%B7%20Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-14B8A6?style=flat-square&labelColor=0A1628" alt="Android、Linux、Windows、macOS">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-14B8A6?style=flat-square&labelColor=0A1628" alt="AGPL-3.0"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <a href="README.fa.md">فارسی</a> · <b>日本語</b></p>
 
-## ZedSecure とは？
+## ProLinux とは？
 
-ZedSecure は Android、Linux、Windows、macOS 向けの VPN・プロキシクライアントで、複数のエンジンを搭載しています。あるルートがブロックされても、次のルートがすでにインストールされています。一般的なプロトコルには Xray と sing-box、ほかに何もつながらないときには Psiphon と Tor、DNS 以外ほとんど通さないネットワークには DNS トンネル、すでに運用しているサーバーには WireGuard、AmneziaWG、OpenConnect、IKEv2 を使えます。エンジン同士を連結（チェーン）でき、ワンタップですべてのサーバーをテストして、最も速いサーバーに接続を切り替えます。
+ProLinux は Android、Linux、Windows、macOS 向けの VPN・プロキシクライアントで、複数のエンジンを搭載しています。あるルートがブロックされても、次のルートがすでにインストールされています。一般的なプロトコルには Xray と sing-box、ほかに何もつながらないときには Psiphon と Tor、DNS 以外ほとんど通さないネットワークには DNS トンネル、すでに運用しているサーバーには WireGuard、AmneziaWG、OpenConnect、IKEv2 を使えます。エンジン同士を連結（チェーン）でき、ワンタップですべてのサーバーをテストして、最も速いサーバーに接続を切り替えます。
 
 <p align="center">
-  <img src="docs/assets/showcase.png" width="100%" alt="ZedSecure：ホーム、サーバー、設定">
+  <img src="docs/assets/showcase.png" width="100%" alt="ProLinux：ホーム、サーバー、設定">
 </p>
 
 ## エンジン
@@ -50,9 +50,9 @@ Android ではすべてのエンジンを使えます。Linux、Windows、macOS 
 
 ## ダウンロード
 
-**Android:** [Google Play](https://play.google.com/store/apps/details?id=com.zedsecure.vpn)、または [Releases](https://github.com/CluvexStudio/ZedSecure/releases/latest) からお使いのデバイス向けの APK を入手してください（ほぼすべてのスマートフォンは `arm64-v8a`、古い機種は `armeabi-v7a`、Intel 搭載のタブレット、Chromebook、エミュレーターは `x86` と `x86_64`）。
+**Android:** [Google Play](https://play.google.com/store/apps/details?id=com.prolinux.vpn)、または [Releases](https://github.com/ProLinuxVpn/ZedSecure/releases/latest) からお使いのデバイス向けの APK を入手してください（ほぼすべてのスマートフォンは `arm64-v8a`、古い機種は `armeabi-v7a`、Intel 搭載のタブレット、Chromebook、エミュレーターは `x86` と `x86_64`）。
 
-**Linux:** Releases から x86_64 用または ARM64 用の `.deb`、`.rpm`、`.AppImage`、`.tar.gz` を入手できます。Arch Linux では、コミュニティパッケージ [`zedsecure-bin`](https://aur.archlinux.org/packages/zedsecure-bin) が AUR にあります：`yay -S zedsecure-bin`。NixOS では `nix run github:CluvexStudio/ZedSecure` を実行します。
+**Linux:** Releases から x86_64 用または ARM64 用の `.deb`、`.rpm`、`.AppImage`、`.tar.gz` を入手できます。NixOS では `nix run github:ProLinuxVpn/ZedSecure` を実行します。
 
 **Windows:** x64 用または ARM64 用の `.msi` インストーラー、またはポータブル版の `.zip`。
 
@@ -76,7 +76,7 @@ DNS トンネルの DNSTT モードと VayDNS モードは、[dnstt](https://www
 
 3.0.9 より前のバージョンでは、コア内で SlipNet 独自のエンジン（その TCP トランスポートを含む）を使っていました。3.0.9 以降、エンジンはこのアプリのために書かれた `zeddns` です。機能は同じですが、コードは独自のものです。
 
-ZedSecure は [Xray-core](https://github.com/XTLS/Xray-core)、[sing-box](https://github.com/SagerNet/sing-box)、[Psiphon](https://github.com/Psiphon-Labs/psiphon-tunnel-core)、[Tor](https://www.torproject.org/)、[MasterDnsVPN](https://github.com/masterking32/MasterDnsVPN)、[AmneziaWG](https://github.com/amnezia-vpn/amneziawg-go)、[OpenConnect](https://www.infradead.org/openconnect/)、[hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)、[zeptun](https://github.com/Noisemux/zeptun) の上にも成り立っています。それぞれのライセンスは [NOTICE](NOTICE) にあります。
+ProLinux は [Xray-core](https://github.com/XTLS/Xray-core)、[sing-box](https://github.com/SagerNet/sing-box)、[Psiphon](https://github.com/Psiphon-Labs/psiphon-tunnel-core)、[Tor](https://www.torproject.org/)、[MasterDnsVPN](https://github.com/masterking32/MasterDnsVPN)、[AmneziaWG](https://github.com/amnezia-vpn/amneziawg-go)、[OpenConnect](https://www.infradead.org/openconnect/)、[hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)、[zeptun](https://github.com/Noisemux/zeptun) の上にも成り立っています。それぞれのライセンスは [NOTICE](NOTICE) にあります。
 
 ## ライセンス
 

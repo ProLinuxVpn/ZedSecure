@@ -26,7 +26,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ZedSecure"
+rootProject.name = "ProLinux"
 include(":app")
 include(":shared")
 include(":desktop")
