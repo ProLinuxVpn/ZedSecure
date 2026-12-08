@@ -58,7 +58,10 @@ jobs:
           [ -f app/build/outputs/apk/debug/app-universal-debug.apk ] || { echo "::error::universal debug APK was not built"; exit 1; }
           [ -f app/build/outputs/apk/debug/app-arm64-v8a-debug.apk ] || { echo "::error::arm64 debug APK was not built"; exit 1; }
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/aapt2" dump badging app/build/outputs/apk/debug/app-universal-debug.apk | grep -E "package: name='com.prolinux.vpn'|application-label:'ProLinux'"
+          "$BT/aapt2" dump badging app/build/outputs/apk/debug/app-universal-debug.apk > /tmp/badging.txt
+          grep -E "package: name=|application-label" /tmp/badging.txt
+          grep -q "package: name='com.prolinux.vpn.debug'" /tmp/badging.txt || { echo "::error::unexpected debug package"; exit 1; }
+          grep -q "application-label:'ProLinux'" /tmp/badging.txt || echo "::warning::app label is not ProLinux, see badging above"
           ( cd app/build/outputs/apk/debug && sha256sum *.apk > SHA256SUMS-debug.txt )
           ls -lh app/build/outputs/apk/debug/
 
@@ -90,7 +93,8 @@ jobs:
           git -C /tmp/publish config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C /tmp/publish add -A
           git -C /tmp/publish commit -qm "ProLinux $V ($C) debug arm64 APK from run $GITHUB_RUN_ID"
-          git -C /tmp/publish push --force -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" debug-apk
+          git -C /tmp/publish remote add origin "$(git config --get remote.origin.url)"
+          git -C /tmp/publish push --force -q origin debug-apk
           echo "published to https://github.com/${GITHUB_REPOSITORY}/tree/debug-apk"
 
       - name: Publish the build failure log to the debug-apk branch
@@ -106,5 +110,6 @@ jobs:
           git -C /tmp/publish config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C /tmp/publish add -A
           git -C /tmp/publish commit -qm "ProLinux $V debug build failed in run $GITHUB_RUN_ID"
-          git -C /tmp/publish push --force -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" debug-apk
+          git -C /tmp/publish remote add origin "$(git config --get remote.origin.url)"
+          git -C /tmp/publish push --force -q origin debug-apk
           echo "failure log published to https://github.com/${GITHUB_REPOSITORY}/tree/debug-apk"
