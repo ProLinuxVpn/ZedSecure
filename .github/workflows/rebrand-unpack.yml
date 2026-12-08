@@ -5,9 +5,10 @@ on:
       - '.prolinux-rebrand/**'
   workflow_dispatch:
 
+
 permissions:
   contents: write
-  workflows: write
+
 
 jobs:
   unpack:
@@ -40,6 +41,8 @@ jobs:
           set -e
           git config user.name "ProLinuxVpn"
           git config user.email "prolinuxvpn@gmail.com"
+          git checkout -q -- .github/workflows
+          rm -f .github/workflows/android-debug.yml
           git add -A
           git diff --cached --quiet && { echo "No changes to commit"; exit 0; }
           git commit -m "Rebrand ZedSecure as ProLinux VPN (com.prolinux.vpn)"
