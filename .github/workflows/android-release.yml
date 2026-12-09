@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       signing_key:
-        description: "main = the original ZedSecure key; upload = the second key"
+        description: "main = the ProLinux release key; upload = the second key"
         type: choice
         default: main
         options: [main, upload]
@@ -15,7 +15,7 @@ on:
         default: main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -29,7 +29,9 @@ jobs:
 
       - name: Read the version
         id: v
-        run: echo "name=$(grep '^zedsecure.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "name=$(grep '^prolinux.versionName=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          echo "code=$(grep '^prolinux.versionCode=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
 
       - name: Take every engine from its own build
         run: ./tools/get-cores.sh android
@@ -49,7 +51,7 @@ jobs:
             done
             for so in app/src/main/jniLibs/$abi/*.so; do
               case "$so" in */libzeptun*) continue ;; esac
-              if readelf -d "$so" | grep -qE '\(RELR\)|0x0*6fffe000 '; then echo "::error::$so uses RELR relocations, which Android 7 and 8 cannot load"; exit 1; fi
+              if readelf -d "$so" | grep -qE '\\(RELR\\)|0x0*6fffe000 '; then echo "::error::$so uses RELR relocations, which Android 7 and 8 cannot load"; exit 1; fi
             done
           done
           find app/src/main/jniLibs -name '*.so' | sort
@@ -88,10 +90,10 @@ jobs:
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
             src="app/build/outputs/apk/release/app-$abi-release.apk"
             [ -f "$src" ] || { echo "::error::$src was not built"; exit 1; }
-            cp "$src" "dist/ZedSecure-$V-$abi.apk"
+            cp "$src" "dist/ProLinux-$V-$abi.apk"
           done
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          python3 tools/universal-apk.py "dist/ZedSecure-$V-arm64-v8a.apk" /tmp/universal.apk "dist/ZedSecure-$V-armeabi-v7a.apk"
+          python3 tools/universal-apk.py "dist/ProLinux-$V-arm64-v8a.apk" /tmp/universal.apk "dist/ProLinux-$V-armeabi-v7a.apk"
           "$BT/zipalign" -f -P 16 4 /tmp/universal.apk /tmp/universal-aligned.apk
           STORE_PW=$(grep '^storePassword=' keystore.properties | cut -d= -f2-) \
           KEY_PW=$(grep '^keyPassword=' keystore.properties | cut -d= -f2-) \
@@ -99,17 +101,17 @@ jobs:
             --ks-key-alias "$(grep '^keyAlias=' keystore.properties | cut -d= -f2-)" \
             --ks-pass env:STORE_PW --key-pass env:KEY_PW \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
-            --out "dist/ZedSecure-$V-universal.apk" /tmp/universal-aligned.apk
+            --out "dist/ProLinux-$V-universal.apk" /tmp/universal-aligned.apk
           rm -f /tmp/universal.apk /tmp/universal-aligned.apk
-          for apk in dist/ZedSecure-*.apk; do
+          for apk in dist/ProLinux-*.apk; do
             "$BT/apksigner" verify "$apk"
             a=$("$BT/apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256' | awk '{print $NF}')
-            b=$("$BT/apksigner" verify --print-certs "dist/ZedSecure-$V-arm64-v8a.apk" | grep -m1 'SHA-256' | awk '{print $NF}')
+            b=$("$BT/apksigner" verify --print-certs "dist/ProLinux-$V-arm64-v8a.apk" | grep -m1 'SHA-256' | awk '{print $NF}')
             [ "$a" = "$b" ] || { echo "::error::$apk is signed with a different key"; exit 1; }
           done
-          "$BT/aapt2" dump badging "dist/ZedSecure-$V-universal.apk" | grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" \
+          "$BT/aapt2" dump badging "dist/ProLinux-$V-universal.apk" | grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" \
             || { echo "::error::the universal APK does not carry both ARM ABIs"; exit 1; }
-          ( cd dist && sha256sum ZedSecure-*.apk > SHA256SUMS-android.txt )
+          ( cd dist && sha256sum ProLinux-*.apk > SHA256SUMS-android.txt )
           ls -l dist
 
       - name: Forget the key
@@ -118,3 +120,20 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with: { name: android-apks, path: dist/*, retention-days: 30 }
+
+      - name: Publish the arm64 release APK as a GitHub Release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.name }}
+          C: ${{ steps.v.outputs.code }}
+        run: |
+          set -e
+          APK=dist/ProLinux-$V-arm64-v8a.apk
+          TAG="release-$V-$C"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" dist/SHA256SUMS-android.txt --clobber
+          else
+            gh release create "$TAG" "$APK" dist/SHA256SUMS-android.txt --title "ProLinux $V ($C) release arm64" --notes "ProLinux VPN release build (signed, arm64). Package: com.prolinux.vpn."
+          fi
+          echo "release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG"
