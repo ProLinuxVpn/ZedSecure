@@ -352,8 +352,8 @@ class MainActivity : ComponentActivity() {
                             androidx.compose.ui.viewinterop.AndroidView(
                                 factory = { ctx ->
                                     android.webkit.WebView(ctx).apply {
-                                        settings.javaScriptEnabled = true
-                                        settings.domStorageEnabled = true
+                                        this.settings.javaScriptEnabled = true
+                                        this.settings.domStorageEnabled = true
                                         webViewClient = android.webkit.WebViewClient()
                                         loadUrl(url)
                                     }
