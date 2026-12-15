@@ -44,22 +44,17 @@ tasks.configureEach {
 }
 
 gradle.buildFinished {
-    val failure = this.failure
-    if (true) {
-        try {
-            val log = java.io.File(rootDir, "build.log")
-            val lines = if (log.exists()) log.readLines() else emptyList()
-            val interesting = lines.filter {
-                it.startsWith("e: ") || it.contains("error:") || it.contains("FAILED") ||
-                    it.contains("What went wrong") || it.startsWith("> ") || it.contains("Execution failed")
-            }.takeLast(30)
-            val text = (listOf("BUILDRESULT failure=" + (failure?.message ?: "null") + " loglines=" + lines.size) + interesting + lines.takeLast(15)).joinToString("\n")
-            text.chunked(1800).forEach { chunk ->
-                val encoded = chunk.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                System.err.println("::error::" + encoded)
-            }
-        } catch (ignored: Exception) {
+    try {
+        Thread.sleep(4000)
+        val log = java.io.File(rootDir, "build.log")
+        val lines = if (log.exists()) log.readLines() else emptyList()
+        val tail = lines.takeLast(25)
+        val text = (listOf("BUILDRESULT failure=" + (this.failure?.message ?: "null") + " loglines=" + lines.size) + tail).joinToString("\n")
+        text.chunked(1800).forEach { chunk ->
+            val encoded = chunk.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            System.err.println("::error::" + encoded)
         }
+    } catch (ignored: Exception) {
     }
 }
 
