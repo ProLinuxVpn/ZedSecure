@@ -397,6 +397,7 @@ fun ServersScreen(
     // Source multi-select: empty selection = all. Keys: "sub:<id>", "manual",
     // "openvpn", "wireguard", "tor", "psiphon".
     var selectedSources by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var updatingSubId by remember { mutableStateOf<String?>(null) }
 
     fun sourceKeysOf(profile: VpnProfile): Set<String> = buildSet {
         if (profile.subscriptionId.isNotEmpty()) add("sub:" + profile.subscriptionId)
