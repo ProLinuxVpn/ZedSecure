@@ -1,3 +1,3 @@
 ProLinux rebrand payload marker — the unpack workflow downloads the diff archive from Muse storage and applies it.
 
-Trigger: ProLinux 3.3.0 update — 2026-12-16 00:19 Tehran
+Trigger: ProLinux 3.3.0 update v2 build fix — 2026-12-16 Tehran
