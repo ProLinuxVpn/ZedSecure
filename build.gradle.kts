@@ -28,3 +28,9 @@ gradle.taskGraph.addTaskExecutionListener(object : org.gradle.api.execution.Task
         }
     }
 })
+
+tasks.configureEach {
+    doFirst {
+        System.err.println("::add-matcher::kotlin-matcher.json")
+    }
+}
