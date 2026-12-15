@@ -32,7 +32,7 @@ gradle.taskGraph.addTaskExecutionListener(object : org.gradle.api.execution.Task
             }
             val encoded = sb.toString().take(6000)
                 .replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-            println("::error::TASKFAIL " + task.path + " " + encoded)
+            System.err.println("::error::TASKFAIL " + task.path + " " + encoded)
         }
     }
 })
@@ -56,9 +56,11 @@ gradle.buildFinished {
             val text = (listOf("BUILDFAIL " + (failure.message ?: "")) + interesting).joinToString("\n")
             text.chunked(1800).forEach { chunk ->
                 val encoded = chunk.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-                println("::error::" + encoded)
+                System.err.println("::error::" + encoded)
             }
         } catch (ignored: Exception) {
         }
     }
 }
+
+System.err.println("::warning::ROOTSCRIPT-EVALUATED")
