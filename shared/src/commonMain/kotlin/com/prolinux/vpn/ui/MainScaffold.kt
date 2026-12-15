@@ -77,6 +77,7 @@ fun MainScaffold(
 
     aiBridge: com.prolinux.vpn.domain.ai.AiAppBridge? = null,
     appVersion: String = "",
+    subscriptionWebContent: @Composable (String) -> Unit = {},
 ) {
     val platform = com.prolinux.vpn.ui.platform.LocalPlatform.current
     var current by rememberSaveable { mutableStateOf(TopDestination.Home) }
@@ -87,6 +88,10 @@ fun MainScaffold(
     var tourStep by rememberSaveable { mutableStateOf(-1) }
     var replaySetup by rememberSaveable { mutableStateOf(false) }
     var spaceUnlocked by rememberSaveable { mutableStateOf(false) }
+    var drawerOpen by rememberSaveable { mutableStateOf(false) }
+    var pendingServerAction by androidx.compose.runtime.remember {
+        mutableStateOf<com.prolinux.vpn.ui.servers.ServerPendingAction?>(null)
+    }
 
     var deepLinkOrigin by rememberSaveable { mutableStateOf<TopDestination?>(null) }
 
@@ -434,6 +439,14 @@ fun MainScaffold(
                     },
                     onFreePsiphon = onFreePsiphon,
                     onFreeTor = onFreeTor,
+                    homeViewMode = settings.homeViewMode,
+                    subscription = activeProfile?.let { p ->
+                        p.subscriptionId.ifBlank { p.autoSelectSettings()?.subscriptionId.orEmpty() }
+                            .takeIf { it.isNotBlank() }
+                            ?.let { id -> subscriptions.firstOrNull { it.id == id } }
+                    } ?: subscriptions.firstOrNull { !it.webPageUrl.isNullOrBlank() },
+                    onHomeViewModeChange = { mode -> onUpdateSettings { it.copy(homeViewMode = mode) } },
+                    subscriptionWebContent = subscriptionWebContent,
                   )
                 }
                 TopDestination.Servers -> ServersScreen(
@@ -456,6 +469,17 @@ fun MainScaffold(
                     },
                     detectServerLocation = settings.detectServerLocation,
                     onDetectServerLocation = { v -> onUpdateSettings { it.copy(detectServerLocation = v) } },
+                    pendingAction = pendingServerAction,
+                    onPendingActionConsumed = { pendingServerAction = null },
+                    onGamingConnect = {
+                        onUpdateSettings {
+                            it.copy(
+                                perAppProxyEnabled = true,
+                                perAppBypassMode = false,
+                                perAppPackages = it.perAppPackages + com.prolinux.vpn.ui.servers.GAMING_PACKAGES,
+                            )
+                        }
+                    },
                 )
                 TopDestination.Vault -> VaultScreen(
                     repository = configRepository,
@@ -577,6 +601,92 @@ fun MainScaffold(
         )
       }
       }
+    }
+
+    if (current == TopDestination.Home) {
+        // Hamburger for the side drawer (home only, small and out of the way).
+        Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 12.dp, top = 44.dp)
+                .size(40.dp)
+                .androidx.compose.foundation.background(
+                    MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                )
+                .androidx.compose.foundation.clickable { drawerOpen = true },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Text("☰", style = MaterialTheme.typography.titleMedium)
+        }
+    }
+    if (drawerOpen) {
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .androidx.compose.foundation.background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f))
+                    .androidx.compose.foundation.clickable { drawerOpen = false },
+            )
+            androidx.compose.foundation.layout.Column(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .fillMaxSize()
+                    .padding(end = 72.dp)
+                    .androidx.compose.foundation.background(
+                        MaterialTheme.colorScheme.surface,
+                        androidx.compose.foundation.shape.RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
+                    )
+                    .padding(horizontal = 16.dp, vertical = 56.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
+            ) {
+                androidx.compose.material3.Text(
+                    "پرو لینوکس",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+                val items: List<Pair<String, () -> Unit>> = listOf(
+                    "📋 لیست سرورها" to { current = TopDestination.Servers },
+                    "🎮 تست گیمینگ" to {
+                        pendingServerAction = com.prolinux.vpn.ui.servers.ServerPendingAction.GamingTest
+                        current = TopDestination.Servers
+                    },
+                    "📶 تست معمولی" to {
+                        pendingServerAction = com.prolinux.vpn.ui.servers.ServerPendingAction.NormalTest
+                        current = TopDestination.Servers
+                    },
+                    "🧅 تور رایگان" to { onFreeTor() },
+                    "➕ افزودن کانفیگ OpenVPN" to {
+                        pendingServerAction = com.prolinux.vpn.ui.servers.ServerPendingAction.AddOpenVpn
+                        current = TopDestination.Servers
+                    },
+                    "➕ افزودن کانفیگ WireGuard" to {
+                        pendingServerAction = com.prolinux.vpn.ui.servers.ServerPendingAction.AddWireGuard
+                        current = TopDestination.Servers
+                    },
+                    "🔗 افزودن لینک اشتراک" to {
+                        pendingServerAction = com.prolinux.vpn.ui.servers.ServerPendingAction.AddSubscription
+                        current = TopDestination.Servers
+                    },
+                )
+                items.forEach { (label, action) ->
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .androidx.compose.foundation.background(
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                            )
+                            .androidx.compose.foundation.clickable {
+                                drawerOpen = false
+                                action()
+                            }
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                    ) {
+                        androidx.compose.material3.Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
     }
 
     if (dock) {

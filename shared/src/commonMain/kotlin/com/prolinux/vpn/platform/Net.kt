@@ -37,3 +37,6 @@ internal expect suspend fun dnsOverTcp(
 
 internal expect suspend fun tcpConnectMillis(host: String, port: Int, timeoutMs: Int): Long
 
+/** One UDP probe: RTT in ms, or -1 when no reply arrives (counted as loss by callers). */
+internal expect suspend fun udpProbeMillis(host: String, port: Int, timeoutMs: Int): Long
+

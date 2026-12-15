@@ -188,6 +188,10 @@ fun HomeScreen(
     onOpenMap: (() -> Unit)? = null,
     onFreePsiphon: (() -> Unit)? = null,
     onFreeTor: (() -> Unit)? = null,
+    homeViewMode: com.prolinux.vpn.domain.model.HomeViewMode = com.prolinux.vpn.domain.model.HomeViewMode.Own,
+    subscription: com.prolinux.vpn.domain.config.Subscription? = null,
+    onHomeViewModeChange: (com.prolinux.vpn.domain.model.HomeViewMode) -> Unit = {},
+    subscriptionWebContent: @Composable (String) -> Unit = {},
 ) {
     val ui by connectionVm.ui.collectAsStateWithLifecycle()
     val live = ui.state == ConnectionState.Connected
@@ -208,6 +212,41 @@ fun HomeScreen(
     var statusLastTap by remember { mutableLongStateOf(0L) }
     var showLogs by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
+
+    val subWebUrl = subscription?.webPageUrl?.takeIf { it.isNotBlank() }
+    if (homeViewMode == com.prolinux.vpn.domain.model.HomeViewMode.SubscriptionWeb && subWebUrl != null) {
+        Box(modifier.fillMaxSize().padding(contentPadding)) {
+            Column(Modifier.fillMaxSize()) {
+                subscription?.let { sub ->
+                    val total = sub.total ?: 0L
+                    val remaining = (total - (sub.used ?: 0L)).coerceAtLeast(0L)
+                    val days = sub.expireAt?.let { ((it - com.prolinux.vpn.platform.currentTimeMillis()) / 86_400_000L).coerceAtLeast(0L) }
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = if (total > 0) "مانده حجم: " + formatBytes(remaining) else sub.name,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        if (days != null) {
+                            Text(text = "$days روز", style = MaterialTheme.typography.titleSmall)
+                        }
+                    }
+                }
+                Box(Modifier.fillMaxWidth().weight(1f)) { subscriptionWebContent(subWebUrl) }
+            }
+            HomeViewSwitch(
+                mode = homeViewMode,
+                hasSubscriptionWeb = true,
+                onChange = onHomeViewModeChange,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+            )
+        }
+        if (showLogs) LogSheet(onDismiss = { showLogs = false })
+        return
+    }
 
     if (design != AppDesign.Old) {
         Box(modifier.fillMaxSize()) {
@@ -317,6 +356,14 @@ fun HomeScreen(
                             laser++
                         }
                     },
+                )
+            }
+            if (subWebUrl != null) {
+                HomeViewSwitch(
+                    mode = homeViewMode,
+                    hasSubscriptionWeb = true,
+                    onChange = onHomeViewModeChange,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
                 )
             }
             ParticleBurst(trigger = burst)
@@ -1913,4 +1960,43 @@ internal fun ConnectionState.labelRes(): StringResource = when (this) {
     ConnectionState.Reconnecting -> Res.string.state_reconnecting
     ConnectionState.Disconnecting -> Res.string.state_disconnecting
     ConnectionState.Error -> Res.string.state_error
+}
+
+
+@Composable
+internal fun HomeViewSwitch(
+    mode: com.prolinux.vpn.domain.model.HomeViewMode,
+    hasSubscriptionWeb: Boolean,
+    onChange: (com.prolinux.vpn.domain.model.HomeViewMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (!hasSubscriptionWeb) return
+    Row(
+        modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.82f))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(
+            com.prolinux.vpn.domain.model.HomeViewMode.Own to "تم برنامه",
+            com.prolinux.vpn.domain.model.HomeViewMode.SubscriptionWeb to "تم اشتراک",
+        ).forEach { (m, label) ->
+            val selected = mode == m
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                    .clickable { onChange(m) }
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
 }

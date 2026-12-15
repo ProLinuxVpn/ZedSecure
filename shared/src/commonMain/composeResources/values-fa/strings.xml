@@ -2022,4 +2022,19 @@
     <string name="about_source_app">خود اپ ProLinux</string>
     <string name="about_license">مجوز</string>
     <string name="vault_list_title">کانفیگ‌های قفل‌دار (%1$d)</string>
+    <string name="servers_source_configs">کانفیگ‌ها</string>
+    <string name="servers_source_tor_free">تور رایگان</string>
+    <string name="servers_source_psiphon_free">سایفون رایگان</string>
+    <string name="servers_pin">پین کن</string>
+    <string name="servers_unpin">پین رو بردار</string>
+    <string name="servers_unknown_country">نامشخص</string>
+    <string name="servers_add_openvpn">OpenVPN</string>
+    <string name="servers_add_wireguard">WireGuard</string>
+    <string name="gaming_test_title">تست گیمینگ</string>
+    <string name="gaming_test_note">به هر سرور ۵ پروب UDP می‌فرسته. خیلی از سرورها به پکت UDP الکی جواب نمی‌دن، پس بی‌جوابی یعنی لاس — برای مقایسه‌ی سرورها خوبه، قول پینگ داخل بازی نیست.</string>
+    <string name="gaming_test_running">در حال تست… %1$d / %2$d</string>
+    <string name="gaming_test_result">پینگ %1$d ms · جیتر %2$d ms · لاس %3$d%%</string>
+    <string name="gaming_test_best">بهترین</string>
+    <string name="gaming_test_empty">سروری برای تست نیست.</string>
+    <string name="gaming_connect">اتصال برای گیم</string>
 </resources>

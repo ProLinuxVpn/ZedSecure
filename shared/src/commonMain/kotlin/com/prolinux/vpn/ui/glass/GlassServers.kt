@@ -58,6 +58,9 @@ import com.prolinux.vpn.shared.resources.subs_usage
 import com.prolinux.vpn.shared.resources.subs_usage_unlimited
 import com.prolinux.vpn.shared.resources.subs_website
 import com.prolinux.vpn.shared.resources.glass_timeout
+import com.prolinux.vpn.shared.resources.ic_push_pin
+import com.prolinux.vpn.shared.resources.servers_pin
+import org.jetbrains.compose.resources.painterResource
 import com.prolinux.vpn.shared.resources.servers_actions
 import com.prolinux.vpn.ui.bento.BentoFlag
 import com.prolinux.vpn.ui.format.ltrIsolate
@@ -77,6 +80,7 @@ fun GlassServerRow(
     position: Int,
     count: Int,
     twoColumns: Boolean,
+    isPinned: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     menu: @Composable ColumnScope.(close: () -> Unit) -> Unit,
@@ -158,6 +162,9 @@ fun GlassServerRow(
                     }
                 }
             }
+        }
+        if (isPinned) {
+            Icon(painterResource(Res.drawable.ic_push_pin), contentDescription = stringResource(Res.string.servers_pin), tint = c.tint, modifier = Modifier.size(16.dp))
         }
         if (pingMs != null) {
             Text(

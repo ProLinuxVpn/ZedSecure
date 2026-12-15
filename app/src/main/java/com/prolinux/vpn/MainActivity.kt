@@ -13,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -347,6 +348,22 @@ class MainActivity : ComponentActivity() {
                         },
                         aiBridge = aiBridge,
                         appVersion = com.prolinux.vpn.BuildConfig.VERSION_NAME,
+                        subscriptionWebContent = { url ->
+                            androidx.compose.ui.viewinterop.AndroidView(
+                                factory = { ctx ->
+                                    android.webkit.WebView(ctx).apply {
+                                        settings.javaScriptEnabled = true
+                                        settings.domStorageEnabled = true
+                                        webViewClient = android.webkit.WebViewClient()
+                                        loadUrl(url)
+                                    }
+                                },
+                                update = { view ->
+                                    if (view.url != url) view.loadUrl(url)
+                                },
+                                modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                            )
+                        },
                     )
 
                     com.prolinux.vpn.ui.OpenConnectAuthDialog()

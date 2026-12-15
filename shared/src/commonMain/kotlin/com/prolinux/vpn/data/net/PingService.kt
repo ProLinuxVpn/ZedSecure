@@ -8,6 +8,7 @@ import com.prolinux.vpn.domain.config.VpnProfile
 import com.prolinux.vpn.platform.currentTimeMillis
 import com.prolinux.vpn.platform.httpTimedTransfer
 import com.prolinux.vpn.platform.tcpConnectMillis
+import com.prolinux.vpn.platform.udpProbeMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -46,6 +47,56 @@ object PingService {
 
     suspend fun tcpPing(host: String, port: Int, timeoutMs: Int = TCP_TIMEOUT_MS): Long =
         withContext(Dispatchers.IO) { tcpConnectMillis(host, port, timeoutMs) }
+
+    data class GamingResult(
+        val profile: VpnProfile,
+        val avgPingMs: Long?,
+        val jitterMs: Long,
+        val lossPercent: Int,
+        val replies: Int,
+        val probes: Int,
+    )
+
+    /**
+     * 5 UDP probes per profile. Most VPN servers never answer an arbitrary UDP
+     * payload, so no-reply is counted as loss — this ranks relative UDP
+     * responsiveness, it is not a guarantee of in-game ping.
+     */
+    suspend fun gamingTest(
+        profiles: List<VpnProfile>,
+        probes: Int = 5,
+        timeoutMs: Int = 1_200,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): List<GamingResult> = withContext(Dispatchers.IO) {
+        val targets = profiles.filter { it.address.isNotBlank() && it.address != "-" && it.port in 1..65535 }
+        val permits = Semaphore(8)
+        var done = 0
+        val doneLock = Semaphore(1)
+        onProgress(0, targets.size)
+        val results = targets.map { profile ->
+            async(Dispatchers.IO) {
+                val rtts = permits.withPermit {
+                    (1..probes).map { udpProbeMillis(profile.address, profile.port, timeoutMs) }
+                }
+                val ok = rtts.filter { it > 0 }
+                val jitter = if (ok.size < 2) 0L else
+                    ok.zipWithNext { a, b -> kotlin.math.abs(b - a) }.average().toLong()
+                doneLock.withPermit { onProgress(++done, targets.size) }
+                GamingResult(
+                    profile = profile,
+                    avgPingMs = if (ok.isEmpty()) null else ok.average().toLong(),
+                    jitterMs = jitter,
+                    lossPercent = if (probes == 0) 100 else (probes - ok.size) * 100 / probes,
+                    replies = ok.size,
+                    probes = probes,
+                )
+            }
+        }.map { it.await() }
+        results.sortedWith(
+            compareBy<GamingResult> { it.lossPercent }
+                .thenBy { (it.avgPingMs ?: Long.MAX_VALUE / 2) + it.jitterMs },
+        )
+    }
 
     suspend fun realDelay(
         profile: VpnProfile,

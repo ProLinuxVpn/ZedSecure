@@ -102,6 +102,7 @@ import com.prolinux.vpn.ui.platform.LocalPlatform
 import com.prolinux.vpn.ui.format.formatBytes
 import com.prolinux.vpn.ui.components.MorphingBlob
 import com.prolinux.vpn.ui.components.PageHeader
+import com.prolinux.vpn.ui.components.FlagBadge
 import com.prolinux.vpn.ui.theme.Personalization
 import com.prolinux.vpn.ui.theme.readableOn
 import com.prolinux.vpn.ui.theme.ProLinuxGradients
@@ -141,6 +142,9 @@ fun ServersScreen(
     reduceMotion: Boolean = false,
     detectServerLocation: Boolean = false,
     onDetectServerLocation: ((Boolean) -> Unit)? = null,
+    pendingAction: ServerPendingAction? = null,
+    onPendingActionConsumed: () -> Unit = {},
+    onGamingConnect: (VpnProfile) -> Unit = {},
 ) {
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
@@ -333,6 +337,8 @@ fun ServersScreen(
 
     var showAddSheet by remember { mutableStateOf(false) }
     var showManual by remember { mutableStateOf(false) }
+    var manualProtocol by remember { mutableStateOf<com.prolinux.vpn.domain.config.Protocol?>(null) }
+    var showGamingTest by remember { mutableStateOf(false) }
 
     var fanOpen by remember { mutableStateOf(false) }
     var showSubs by remember { mutableStateOf(false) }
@@ -388,29 +394,31 @@ fun ServersScreen(
         }
     }
 
-    val activeGroupIndex: () -> Int = {
-        val active = when {
-            activeId != null && AutoSelectIds.isAuto(activeId) ->
-                runCatching { AutoSelectIds.subscriptionOf(activeId!!) }.getOrNull().orEmpty()
-            else -> profiles.firstOrNull { it.id == activeId }?.subscriptionId.orEmpty()
+    // Source multi-select: empty selection = all. Keys: "sub:<id>", "manual",
+    // "openvpn", "wireguard", "tor", "psiphon".
+    var selectedSources by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    fun sourceKeysOf(profile: VpnProfile): Set<String> = buildSet {
+        if (profile.subscriptionId.isNotEmpty()) add("sub:" + profile.subscriptionId)
+        val proto = profile.protocol.uppercase()
+        val special = when {
+            proto == "OPENVPN" -> "openvpn"
+            proto == "WIREGUARD" || proto == "AMNEZIAWG" -> "wireguard"
+            profile.isTor -> "tor"
+            profile.isPsiphon -> "psiphon"
+            else -> null
         }
-        when {
-            active.isEmpty() -> if (showAllGroup) 0 else 1
-            else -> subscriptions.indexOfFirst { it.id == active }.takeIf { it >= 0 }?.plus(2)
-                ?: if (showAllGroup) 0 else 1
-        }
+        if (special != null) add(special)
+        if (profile.subscriptionId.isEmpty() && special == null) add("manual")
     }
 
-    var groupIndex by rememberSaveable { mutableIntStateOf(activeGroupIndex()) }
-    var updatingSubId by remember { mutableStateOf<String?>(null) }
-    val openSubscription = subscriptions.getOrNull(groupIndex - 2)
-    var openSubscriptionId by remember { mutableStateOf(openSubscription?.id) }
-    LaunchedEffect(groupIndex) { openSubscriptionId = subscriptions.getOrNull(groupIndex - 2)?.id }
-    LaunchedEffect(subscriptions) {
-        val id = openSubscriptionId ?: return@LaunchedEffect
-        val index = subscriptions.indexOfFirst { it.id == id }
-        if (index >= 0 && index + 2 != groupIndex) groupIndex = index + 2
+    fun toggleSource(key: String) {
+        selectedSources = if (key in selectedSources) selectedSources - key else selectedSources + key
     }
+
+    val openSubscription = selectedSources.singleOrNull()
+        ?.takeIf { it.startsWith("sub:") }
+        ?.let { key -> subscriptions.firstOrNull { it.id == key.removePrefix("sub:") } }
 
     fun afterUpdatePlan() = com.prolinux.vpn.data.config.SubscriptionAutoUpdate.AfterUpdate(
         test = autoTestAfterUpdate,
@@ -437,24 +445,15 @@ fun ServersScreen(
         }
     }
 
-    androidx.compose.runtime.LaunchedEffect(activeId, subscriptions.size, showAllGroup) {
-        groupIndex = activeGroupIndex()
-    }
-
-    val shown = when {
-        subscriptions.isEmpty() || groupIndex == 0 -> servers
-        groupIndex == 1 -> servers.filter { it.subscriptionId.isEmpty() }
-        else -> subscriptions.getOrNull(groupIndex - 2)?.let { sub ->
-            servers.filter { it.subscriptionId == sub.id }
-        } ?: servers
-    }
+    val shown = if (selectedSources.isEmpty()) servers
+    else servers.filter { sourceKeysOf(it).any { key -> key in selectedSources } }
 
     val headerCount = shown.size
 
     val autoScope: String? = when {
-        subscriptions.isEmpty() || groupIndex == 0 -> null
-        groupIndex == 1 -> ""
-        else -> subscriptions.getOrNull(groupIndex - 2)?.id
+        selectedSources.isEmpty() -> null
+        selectedSources == setOf("manual") -> ""
+        else -> openSubscription?.id
     }
     val autoId = AutoSelectIds.of(autoScope)
     val autoMembers = remember(profiles, autoScope) { repository.autoSelectMembers(autoScope) }
@@ -558,6 +557,15 @@ fun ServersScreen(
                 )
             },
         )
+        com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
+            text = stringResource(Res.string.gaming_test_title),
+            icon = null,
+            glassIcon = com.prolinux.vpn.ui.glass.GlassIcons.Bolt,
+            onClick = {
+                pingMenu = false
+                showGamingTest = true
+            },
+        )
     }
     val overflowItems: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
         com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
@@ -649,6 +657,32 @@ fun ServersScreen(
                 confirmDeleteAll = true
             },
         )
+    }
+
+    LaunchedEffect(pendingAction) {
+        when (pendingAction) {
+            null -> return@LaunchedEffect
+            ServerPendingAction.AddOpenVpn -> importFromFile()
+            ServerPendingAction.AddWireGuard -> {
+                manualProtocol = com.prolinux.vpn.domain.config.Protocol.WIREGUARD
+                showManual = true
+            }
+            ServerPendingAction.AddSubscription -> showSubs = true
+            ServerPendingAction.GamingTest -> showGamingTest = true
+            ServerPendingAction.NormalTest -> PingCoordinator.start(
+                profiles = shown,
+                useRealDelay = false,
+                concurrency = realPingConcurrency,
+                delayUrl = delayTestUrl,
+                chainConfig = repository::chainProbeConfig,
+                clearPings = { repository.clearPings(it, persist = false) },
+                detectCountry = detectServerLocation,
+                onResult = { id, ms, cc -> repository.setPing(id, ms, cc, persist = false) },
+                flush = { repository.flushProfiles() },
+                onFinished = { if (autoSortAfterTest) repository.sortByTestResults() },
+            )
+        }
+        onPendingActionConsumed()
     }
 
     Box(modifier.fillMaxSize()) {
@@ -886,6 +920,17 @@ fun ServersScreen(
                 }
             }
 
+            if ((!modern || (glass && glassSearch == null)) && servers.isNotEmpty()) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    placeholder = { Text(stringResource(Res.string.bento_search_servers)) },
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = if (modern) 16.dp else 20.dp, vertical = 4.dp),
+                )
+            }
+
             pingProgress?.let { p ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
                     Text(
@@ -906,32 +951,10 @@ fun ServersScreen(
                 }
             }
 
-            if (subscriptions.isEmpty() && modern) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    if (glass) {
-                        com.prolinux.vpn.ui.glass.GlassGroupChip(
-                            label = stringResource(Res.string.subs_title),
-                            count = null,
-                            selected = false,
-                            onClick = { showSubs = true },
-                            modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
-                        )
-                    } else {
-                        com.prolinux.vpn.ui.bento.BentoChip(
-                            label = stringResource(Res.string.subs_title),
-                            selected = false,
-                            onClick = { showSubs = true },
-                            modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
-                        )
-                    }
+            if (servers.isNotEmpty()) {
+                val sourceCounts = remember(servers) {
+                    servers.flatMap { sourceKeysOf(it) }.groupingBy { it }.eachCount()
                 }
-            }
-            if (subscriptions.isNotEmpty()) {
-                val counts = remember(servers) { servers.groupingBy { it.subscriptionId }.eachCount() }
-
-                val manualCount = counts[""] ?: 0
-                LaunchedEffect(showAllGroup) { if (!showAllGroup && groupIndex == 0) groupIndex = if (manualCount > 0) 1 else 2 }
-
                 val groupRow = androidx.compose.foundation.lazy.rememberLazyListState()
                 androidx.compose.foundation.lazy.LazyRow(
                     state = groupRow,
@@ -941,54 +964,22 @@ fun ServersScreen(
                         .mouseDragScroll(groupRow)
                         .mouseWheelScroll(groupRow),
                 ) {
-                    if (showAllGroup) {
-                        item(key = "group-all") {
-                            GroupTab(
-                                label = stringResource(Res.string.group_all),
-                                count = servers.size,
-                                selected = groupIndex == 0,
-                                onClick = { groupIndex = 0 },
-                            )
-                        }
+                    item(key = "source-all") {
+                        GroupTab(
+                            label = stringResource(Res.string.group_all),
+                            count = servers.size,
+                            selected = selectedSources.isEmpty(),
+                            onClick = { selectedSources = emptySet() },
+                        )
                     }
-                    if (manualCount > 0 || groupIndex == 1) {
-                        item(key = "group-manual") {
-                            GroupTab(
-                                label = stringResource(Res.string.group_manual),
-                                count = manualCount,
-                                selected = groupIndex == 1,
-                                onClick = { groupIndex = 1 },
-                            )
-                        }
-                    }
-                    if (modern) {
-                        item(key = "group-subs") {
-                            if (glass) {
-                                com.prolinux.vpn.ui.glass.GlassGroupChip(
-                                    label = stringResource(Res.string.subs_title),
-                                    count = null,
-                                    selected = false,
-                                    onClick = { showSubs = true },
-                                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
-                                )
-                            } else {
-                                com.prolinux.vpn.ui.bento.BentoChip(
-                                    label = stringResource(Res.string.subs_title),
-                                    selected = false,
-                                    onClick = { showSubs = true },
-                                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
-                                )
-                            }
-                        }
-                    }
-                    itemsIndexed(subscriptions, key = { _, sub -> sub.id }) { index, sub ->
+                    itemsIndexed(subscriptions, key = { _, sub -> "source-sub-" + sub.id }) { _, sub ->
                         var menuOpen by remember { mutableStateOf(false) }
                         Box {
                             GroupTab(
                                 label = sub.name,
-                                count = counts[sub.id] ?: 0,
-                                selected = groupIndex == index + 2,
-                                onClick = { groupIndex = index + 2 },
+                                count = sourceCounts["sub:" + sub.id] ?: 0,
+                                selected = ("sub:" + sub.id) in selectedSources,
+                                onClick = { toggleSource("sub:" + sub.id) },
                                 onMenu = { menuOpen = true },
                             )
                             DropdownMenu(
@@ -1015,6 +1006,76 @@ fun ServersScreen(
                                         menuOpen = false
                                         showSubs = true
                                     },
+                                )
+                            }
+                        }
+                    }
+                    if ((sourceCounts["manual"] ?: 0) > 0) {
+                        item(key = "source-manual") {
+                            GroupTab(
+                                label = stringResource(Res.string.servers_source_configs),
+                                count = sourceCounts["manual"] ?: 0,
+                                selected = "manual" in selectedSources,
+                                onClick = { toggleSource("manual") },
+                            )
+                        }
+                    }
+                    if ((sourceCounts["openvpn"] ?: 0) > 0) {
+                        item(key = "source-openvpn") {
+                            GroupTab(
+                                label = "OpenVPN",
+                                count = sourceCounts["openvpn"] ?: 0,
+                                selected = "openvpn" in selectedSources,
+                                onClick = { toggleSource("openvpn") },
+                            )
+                        }
+                    }
+                    if ((sourceCounts["wireguard"] ?: 0) > 0) {
+                        item(key = "source-wireguard") {
+                            GroupTab(
+                                label = "WireGuard",
+                                count = sourceCounts["wireguard"] ?: 0,
+                                selected = "wireguard" in selectedSources,
+                                onClick = { toggleSource("wireguard") },
+                            )
+                        }
+                    }
+                    if ((sourceCounts["tor"] ?: 0) > 0) {
+                        item(key = "source-tor") {
+                            GroupTab(
+                                label = stringResource(Res.string.servers_source_tor_free),
+                                count = sourceCounts["tor"] ?: 0,
+                                selected = "tor" in selectedSources,
+                                onClick = { toggleSource("tor") },
+                            )
+                        }
+                    }
+                    if ((sourceCounts["psiphon"] ?: 0) > 0) {
+                        item(key = "source-psiphon") {
+                            GroupTab(
+                                label = stringResource(Res.string.servers_source_psiphon_free),
+                                count = sourceCounts["psiphon"] ?: 0,
+                                selected = "psiphon" in selectedSources,
+                                onClick = { toggleSource("psiphon") },
+                            )
+                        }
+                    }
+                    if (modern) {
+                        item(key = "source-subs-manage") {
+                            if (glass) {
+                                com.prolinux.vpn.ui.glass.GlassGroupChip(
+                                    label = stringResource(Res.string.subs_title),
+                                    count = null,
+                                    selected = false,
+                                    onClick = { showSubs = true },
+                                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
+                                )
+                            } else {
+                                com.prolinux.vpn.ui.bento.BentoChip(
+                                    label = stringResource(Res.string.subs_title),
+                                    selected = false,
+                                    onClick = { showSubs = true },
+                                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
                                 )
                             }
                         }
@@ -1081,30 +1142,7 @@ fun ServersScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            val swipeLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
-            val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
-            val groupSwipe = if (subscriptions.isEmpty()) {
-                Modifier
-            } else {
-                Modifier.pointerInput(subscriptions.size, showAllGroup, swipeLtr) {
-                    var travelled = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { _: androidx.compose.ui.geometry.Offset -> travelled = 0f },
-                        onDragEnd = {
-                            val lowest = if (showAllGroup) 0 else 1
-                            val highest = subscriptions.size + 1
-                            val forward = if (swipeLtr) travelled <= -swipeThreshold else travelled >= swipeThreshold
-                            val back = if (swipeLtr) travelled >= swipeThreshold else travelled <= -swipeThreshold
-                            when {
-                                forward -> groupIndex = (groupIndex + 1).coerceAtMost(highest)
-                                back -> groupIndex = (groupIndex - 1).coerceAtLeast(lowest)
-                            }
-                        },
-                    ) { _: androidx.compose.ui.input.pointer.PointerInputChange, delta: Float ->
-                        travelled += delta
-                    }
-                }
-            }
+            val groupSwipe = Modifier
 
             if (shown.isEmpty()) {
                 EmptyState(
@@ -1168,13 +1206,13 @@ fun ServersScreen(
                         val typeLabel = if (profile.isCustom) stringResource(Res.string.servers_custom_config) else profile.transportLabel
                         com.prolinux.vpn.ui.glass.GlassServerRow(
                             name = profile.name,
-                            detail = if (groupIndex == 0 && subscriptionName != null) {
+                            detail = if (selectedSources.isEmpty() && subscriptionName != null) {
                                 typeLabel.removeSuffix(" · sing-box") + " · " + subscriptionName +
                                     if (typeLabel.endsWith(" · sing-box")) " · sing-box" else ""
                             } else {
                                 typeLabel
                             },
-                            country = if (detectServerLocation) com.prolinux.vpn.domain.config.ProfileCountry.of(profile) else null,
+                            country = com.prolinux.vpn.domain.config.ProfileCountry.of(profile),
                             pingMs = profile.lastPingMs,
                             active = profile.id == activeId,
                             selecting = selecting,
@@ -1182,6 +1220,7 @@ fun ServersScreen(
                             position = position,
                             count = count,
                             twoColumns = twoColumns,
+                            isPinned = profile.isPinned,
                             onClick = onCardClick,
                             modifier = if (twoColumns) Modifier.fillMaxHeight() else Modifier,
                         ) { close ->
@@ -1196,6 +1235,7 @@ fun ServersScreen(
                                 onPingTcp = onPingTcp,
                                 onPingReal = onPingReal,
                                 onDelete = onDelete,
+                                onTogglePin = { repository.setPinned(profile.id, !profile.isPinned) },
                                 close = close,
                             )
                         }
@@ -1203,13 +1243,13 @@ fun ServersScreen(
                         val typeLabel = if (profile.isCustom) stringResource(Res.string.servers_custom_config) else profile.transportLabel
                         com.prolinux.vpn.ui.bento.BentoServerRow(
                             name = profile.name,
-                            detail = if (groupIndex == 0 && subscriptionName != null) {
+                            detail = if (selectedSources.isEmpty() && subscriptionName != null) {
                                 typeLabel.removeSuffix(" · sing-box") + " · " + subscriptionName +
                                     if (typeLabel.endsWith(" · sing-box")) " · sing-box" else ""
                             } else {
                                 typeLabel
                             },
-                            country = if (detectServerLocation) com.prolinux.vpn.domain.config.ProfileCountry.of(profile) else null,
+                            country = com.prolinux.vpn.domain.config.ProfileCountry.of(profile),
                             pingMs = profile.lastPingMs,
                             showPing = personalization.showServerPing,
                             active = profile.id == activeId,
@@ -1217,6 +1257,7 @@ fun ServersScreen(
                             selected = profile.id in selected,
                             shape = if (twoColumns) com.prolinux.vpn.ui.bento.BentoShapes.small()
                             else com.prolinux.vpn.ui.bento.BentoShapes.row(position, count),
+                            isPinned = profile.isPinned,
                             onClick = onCardClick,
                             modifier = if (twoColumns) Modifier.fillMaxHeight() else Modifier,
                         ) { close ->
@@ -1231,6 +1272,7 @@ fun ServersScreen(
                                 onPingTcp = onPingTcp,
                                 onPingReal = onPingReal,
                                 onDelete = onDelete,
+                                onTogglePin = { repository.setPinned(profile.id, !profile.isPinned) },
                                 close = close,
                             )
                         }
@@ -1253,21 +1295,12 @@ fun ServersScreen(
                             onPingTcp = onPingTcp,
                             onPingReal = onPingReal,
                             onDelete = onDelete,
+                            onTogglePin = { repository.setPinned(profile.id, !profile.isPinned) },
                         )
                     }
                 }
 
                 val gridState = rememberLazyGridState()
-                var order by remember { mutableStateOf(shown) }
-                LaunchedEffect(shown) { order = shown }
-                val reorderState = rememberReorderableLazyGridState(gridState) { from, to ->
-
-                    val fromIndex = order.indexOfFirst { it.id == from.key }
-                    val toIndex = order.indexOfFirst { it.id == to.key }
-                    if (fromIndex >= 0 && toIndex >= 0) {
-                        order = order.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-                    }
-                }
                 Box(Modifier.fillMaxSize()) {
                     LazyVerticalGrid(
                         state = gridState,
@@ -1331,29 +1364,44 @@ fun ServersScreen(
                                 )
                             }
                         }
-                        val needle = (if (glass) glassSearch?.query.orEmpty() else query).trim().lowercase()
-                        val visibleOrder = if (needle.isEmpty()) order else order.filter { p ->
+                        val needle = (if (glass) glassSearch?.query ?: query else query).trim().lowercase()
+                        val filtered = if (needle.isEmpty()) shown else shown.filter { p ->
                             p.name.lowercase().contains(needle) || p.address.lowercase().contains(needle) ||
                                 p.transportLabel.lowercase().contains(needle) || p.protocol.lowercase().contains(needle)
                         }
-                        gridItemsIndexed(visibleOrder, key = { _, p -> p.id }) { position, profile ->
-                            ReorderableItem(reorderState, key = profile.id) {
+                        // Pinned first, then ping ascending (untested/failed last).
+                        val visibleOrder = filtered.sortedWith(
+                            compareByDescending<VpnProfile> { it.isPinned }
+                                .thenBy {
+                                    val ping = it.lastPingMs
+                                    if (ping != null && ping > 0) ping else Int.MAX_VALUE
+                                }
+                                .thenBy { it.name.lowercase() },
+                        )
+                        val grouped = visibleOrder.groupBy {
+                            com.prolinux.vpn.domain.config.ProfileCountry.of(it)
+                        }
+                        grouped.forEach { (countryCode, members) ->
+                            item(
+                                key = "country-" + (countryCode ?: "unknown"),
+                                span = { GridItemSpan(maxLineSpan) },
+                            ) {
+                                CountryHeader(countryCode, members.size)
+                            }
+                            gridItemsIndexed(members, key = { _, p -> p.id }) { position, profile ->
                                 Box(
-
                                     Modifier
                                         .springEntrance(position, entranceStart, springIn)
                                         .then(if (twoColumns) Modifier.fillMaxHeight() else Modifier)
-
-                                        .then(if (position == 0) Modifier.tourTarget(TourTargets.SERVER_CARD) else Modifier)
                                         .then(
-
-                                            if (selecting || needle.isNotEmpty()) Modifier
-                                            else Modifier.longPressDraggableHandle(
-                                                onDragStopped = { repository.reorder(order.map { it.id }) },
-                                            ),
+                                            if (profile.id == visibleOrder.firstOrNull()?.id) {
+                                                Modifier.tourTarget(TourTargets.SERVER_CARD)
+                                            } else {
+                                                Modifier
+                                            },
                                         ),
                                 ) {
-                                    card(profile, position, visibleOrder.size)
+                                    card(profile, position, members.size)
                                 }
                             }
                         }
@@ -1404,7 +1452,7 @@ fun ServersScreen(
                 label = stringResource(Res.string.servers_add_manual),
             ) {
                 fanOpen = false
-                showManual = true
+                manualProtocol = null; showManual = true
             }
             SpeedDialAction(
                 visible = fanOpen,
@@ -1527,7 +1575,7 @@ fun ServersScreen(
             },
             onManual = {
                 showAddSheet = false
-                showManual = true
+                manualProtocol = null; showManual = true
             },
             onCustom = {
                 showAddSheet = false
@@ -1583,6 +1631,15 @@ fun ServersScreen(
                 showAddSheet = false
                 showSubs = true
             },
+            onOpenVpn = {
+                showAddSheet = false
+                importFromFile()
+            },
+            onWireGuard = {
+                showAddSheet = false
+                manualProtocol = com.prolinux.vpn.domain.config.Protocol.WIREGUARD
+                showManual = true
+            },
         )
     }
 
@@ -1600,6 +1657,7 @@ fun ServersScreen(
 
     if (showManual) {
         ManualConfigSheet(
+            initialProtocol = manualProtocol,
             onDismiss = { showManual = false },
             onSave = { link ->
                 showManual = false
@@ -1720,6 +1778,19 @@ fun ServersScreen(
         SubscriptionsSheet(
             repository = repository,
             onDismiss = { showSubs = false },
+        )
+    }
+
+    if (showGamingTest) {
+        GamingTestSheet(
+            profiles = shown,
+            onDismiss = { showGamingTest = false },
+            onGamingConnect = { profile ->
+                showGamingTest = false
+                onGamingConnect(profile)
+                repository.setActive(profile.id)
+                onServerActivated()
+            },
         )
     }
 
@@ -2264,6 +2335,7 @@ private fun ServerCard(
     onPingTcp: () -> Unit,
     onPingReal: () -> Unit,
     onDelete: () -> Unit,
+    onTogglePin: () -> Unit = {},
     personalization: Personalization = Personalization.Default,
     modifier: Modifier = Modifier,
 ) {
@@ -2298,6 +2370,8 @@ private fun ServerCard(
             Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = vPad, bottom = vPad),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            FlagBadge(com.prolinux.vpn.domain.config.ProfileCountry.of(profile), size = 26.dp)
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = profile.name,
@@ -2318,11 +2392,6 @@ private fun ServerCard(
                 Text(
                     text = buildString {
                         append(typeLabel)
-                        if (profile.address.isNotBlank() && profile.address != "-") {
-                            append("  •  ")
-                            append(profile.address)
-                            if (profile.port > 0) append(":${profile.port}")
-                        }
                         if (subscriptionName != null) append("  •  $subscriptionName")
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -2345,6 +2414,15 @@ private fun ServerCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+            if (profile.isPinned) {
+                Icon(
+                    painterResource(Res.drawable.ic_push_pin),
+                    contentDescription = stringResource(Res.string.servers_pin),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
             }
             profile.lastPingMs?.takeIf { personalization.showServerPing }?.let { ping ->
 
@@ -2389,6 +2467,7 @@ private fun ServerCard(
                         onPingTcp = onPingTcp,
                         onPingReal = onPingReal,
                         onDelete = onDelete,
+                        onTogglePin = onTogglePin,
                         close = { menuOpen = false },
                     )
                 }
@@ -2467,11 +2546,13 @@ private fun AddServerSheet(
     onProxyChain: () -> Unit,
     onCrossChain: () -> Unit,
     onSubscription: () -> Unit,
+    onOpenVpn: () -> Unit,
+    onWireGuard: () -> Unit,
 ) {
     if (com.prolinux.vpn.ui.glass.Glass.active) {
         GlassAddServerSheet(
             onDismiss, onPasteLink, onImportFile, onScanQr, onScanQrImage, onManual, onCustom, onPsiphon, onDnsTunnel,
-            onMasterDns, onOpenConnect, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
+            onMasterDns, onOpenConnect, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription, onOpenVpn, onWireGuard,
         )
         return
     }
@@ -2529,6 +2610,8 @@ private fun AddServerSheet(
             Option(Res.drawable.ic_public, Res.string.master_dns_add_title, onMasterDns)
 
             OptionGroup(Res.string.add_group_vpn)
+            Option(Res.drawable.ic_lock, Res.string.servers_add_openvpn, onOpenVpn)
+            Option(Res.drawable.ic_lock, Res.string.servers_add_wireguard, onWireGuard)
             Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
             Option(Res.drawable.ic_lock, Res.string.ikev2_add_title, onIkev2)
 
@@ -2563,6 +2646,8 @@ private fun GlassAddServerSheet(
     onProxyChain: () -> Unit,
     onCrossChain: () -> Unit,
     onSubscription: () -> Unit,
+    onOpenVpn: () -> Unit,
+    onWireGuard: () -> Unit,
 ) {
     val ios = com.prolinux.vpn.ui.glass.IosColors
     val icons = com.prolinux.vpn.ui.glass.GlassIcons
@@ -2600,6 +2685,8 @@ private fun GlassAddServerSheet(
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.master_dns_add_title), ios.teal(false), icons.Globe, onMasterDns)
         }
         com.prolinux.vpn.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_vpn)) {
+            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_openvpn), ios.teal(false), icons.LockShield, onOpenVpn)
+            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_wireguard), ios.green(false), icons.Lock, onWireGuard)
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.openconnect_add_title), ios.indigo(false), icons.LockShield, onOpenConnect)
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.ikev2_add_title), ios.blue(false), icons.Lock, onIkev2)
         }
@@ -2862,8 +2949,16 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
     onPingTcp: () -> Unit,
     onPingReal: () -> Unit,
     onDelete: () -> Unit,
+    onTogglePin: () -> Unit = {},
     close: () -> Unit,
 ) {
+    com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
+        text = stringResource(if (profile.isPinned) Res.string.servers_unpin else Res.string.servers_pin),
+        icon = Res.drawable.ic_push_pin,
+        glassIcon = com.prolinux.vpn.ui.glass.GlassIcons.Pin,
+        checked = profile.isPinned,
+        onClick = { close(); onTogglePin() },
+    )
     com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
         text = stringResource(Res.string.action_share),
         icon = Res.drawable.ic_ios_share,
@@ -2923,4 +3018,26 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
         destructive = true,
         onClick = { close(); onDelete() },
     )
+}
+
+@Composable
+private fun CountryHeader(countryCode: String?, count: Int) {
+    val name = countryCode?.let { code ->
+        runCatching { java.util.Locale("", code).getDisplayCountry() }
+            .getOrNull()?.takeIf { it.isNotBlank() && !it.equals(code, ignoreCase = true) }
+    } ?: stringResource(Res.string.servers_unknown_country)
+    Row(
+        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FlagBadge(countryCode, size = 18.dp)
+        Spacer(Modifier.width(8.dp))
+        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            count.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }

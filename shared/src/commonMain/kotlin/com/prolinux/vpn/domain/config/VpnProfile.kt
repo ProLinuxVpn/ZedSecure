@@ -94,6 +94,7 @@ data class VpnProfile(
     val bytesUp: Long = 0,
 
     val note: String? = null,
+    val isPinned: Boolean = false,
 ) {
     val isCustom: Boolean get() = source is ProfileSource.RawJson
 

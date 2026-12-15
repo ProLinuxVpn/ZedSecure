@@ -2029,4 +2029,19 @@
     <string name="about_source_app">ProLinux app</string>
     <string name="about_license">Licence</string>
     <string name="vault_list_title">Locked configs (%1$d)</string>
+    <string name="servers_source_configs">Configs</string>
+    <string name="servers_source_tor_free">Free Tor</string>
+    <string name="servers_source_psiphon_free">Free Psiphon</string>
+    <string name="servers_pin">Pin</string>
+    <string name="servers_unpin">Unpin</string>
+    <string name="servers_unknown_country">Unknown</string>
+    <string name="servers_add_openvpn">OpenVPN</string>
+    <string name="servers_add_wireguard">WireGuard</string>
+    <string name="gaming_test_title">Gaming test</string>
+    <string name="gaming_test_note">Sends 5 UDP probes to each server. Many servers never reply to a random UDP packet, so no reply counts as loss — use it to compare servers, not as a promise of in-game ping.</string>
+    <string name="gaming_test_running">Testing… %1$d / %2$d</string>
+    <string name="gaming_test_result">Ping %1$d ms · jitter %2$d ms · loss %3$d%%</string>
+    <string name="gaming_test_best">Best</string>
+    <string name="gaming_test_empty">No servers to test.</string>
+    <string name="gaming_connect">Connect for gaming</string>
 </resources>

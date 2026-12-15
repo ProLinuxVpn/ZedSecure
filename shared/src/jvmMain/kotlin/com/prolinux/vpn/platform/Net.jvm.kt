@@ -172,3 +172,23 @@ internal actual suspend fun tcpConnectMillis(host: String, port: Int, timeoutMs:
         }
     }
 
+internal actual suspend fun udpProbeMillis(host: String, port: Int, timeoutMs: Int): Long =
+    withContext(Dispatchers.IO) {
+        var socket: java.net.DatagramSocket? = null
+        try {
+            val address = InetAddress.getByName(host)
+            socket = java.net.DatagramSocket()
+            socket.soTimeout = timeoutMs
+            val payload = byteArrayOf(0x50, 0x4C, 0x47, 0x01) // "PLG" + version; many servers ignore it
+            val start = System.nanoTime()
+            socket.send(java.net.DatagramPacket(payload, payload.size, address, port))
+            val buf = ByteArray(512)
+            val reply = java.net.DatagramPacket(buf, buf.size)
+            socket.receive(reply)
+            ((System.nanoTime() - start) / 1_000_000).coerceAtLeast(1)
+        } catch (e: Exception) {
+            -1L
+        } finally {
+            runCatching { socket?.close() }
+        }
+    }

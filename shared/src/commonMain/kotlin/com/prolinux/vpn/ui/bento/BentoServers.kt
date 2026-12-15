@@ -50,6 +50,8 @@ import com.prolinux.vpn.shared.resources.bento_updated_now
 import com.prolinux.vpn.shared.resources.config_active
 import com.prolinux.vpn.shared.resources.ic_check
 import com.prolinux.vpn.shared.resources.ic_more_vert
+import com.prolinux.vpn.shared.resources.ic_push_pin
+import com.prolinux.vpn.shared.resources.servers_pin
 import com.prolinux.vpn.shared.resources.ic_sync
 import com.prolinux.vpn.shared.resources.servers_actions
 import com.prolinux.vpn.shared.resources.subs_days_left
@@ -81,6 +83,7 @@ fun BentoServerRow(
     selecting: Boolean,
     selected: Boolean,
     shape: Shape,
+    isPinned: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     menu: @Composable ColumnScope.(close: () -> Unit) -> Unit,
@@ -124,6 +127,10 @@ fun BentoServerRow(
                     }
                 }
             }
+        }
+        if (isPinned) {
+            Spacer(Modifier.width(8.dp))
+            Icon(painterResource(Res.drawable.ic_push_pin), contentDescription = stringResource(Res.string.servers_pin), tint = c.ink, modifier = Modifier.size(16.dp))
         }
         if (showPing && pingMs != null) {
             Spacer(Modifier.width(8.dp))

@@ -45,6 +45,12 @@ class SettingsRepository(context: Context) {
             if (prefs.getString("tor_rendezvous", null) == LEGACY_RENDEZVOUS) edit.putString("tor_rendezvous", d.torSnowflakeRendezvous)
             edit.putBoolean(KEY_ROUTING_DEFAULTS_MIGRATED, true).apply()
         }
+        if (!prefs.getBoolean(KEY_TOR_BRIDGES_DEFAULT_MIGRATED, false)) {
+            val edit = prefs.edit()
+            val stored = prefs.getString("tor_bridges_mode", null)
+            if (stored == null || stored == "none") edit.putString("tor_bridges_mode", d.torBridgesMode)
+            edit.putBoolean(KEY_TOR_BRIDGES_DEFAULT_MIGRATED, true).apply()
+        }
         if (!prefs.getBoolean(KEY_BENTO_INTRO, false)) {
             val edit = prefs.edit()
             val stored = prefs.getString("app_design", null)
@@ -59,6 +65,7 @@ class SettingsRepository(context: Context) {
             colorStyle = prefs.enum("color_style", d.colorStyle),
             colorContrast = prefs.enum("color_contrast", d.colorContrast),
             appDesign = prefs.enum("app_design", d.appDesign),
+            homeViewMode = prefs.enum("home_view_mode", d.homeViewMode),
             amoledBlack = prefs.getBoolean("amoled_black", d.amoledBlack),
             language = prefs.enum("language", d.language),
 
@@ -287,6 +294,7 @@ class SettingsRepository(context: Context) {
             putString("color_style", s.colorStyle.name)
             putString("color_contrast", s.colorContrast.name)
             putString("app_design", s.appDesign.name)
+            putString("home_view_mode", s.homeViewMode.name)
             putBoolean("amoled_black", s.amoledBlack)
             putString("language", s.language.name)
             putArgb("custom_color_download", s.customDownloadColor)
@@ -518,6 +526,7 @@ class SettingsRepository(context: Context) {
         private const val PREFS_NAME = "prolinux_settings"
         private const val KEY_ROUTING_DEFAULTS_MIGRATED = "routing_defaults_migrated"
         private const val KEY_BENTO_INTRO = "bento_design_intro"
+        private const val KEY_TOR_BRIDGES_DEFAULT_MIGRATED = "tor_bridges_default_migrated_v1"
         private const val LEGACY_RENDEZVOUS = "amp"
         private const val LEGACY_DIRECT_DNS = "223.5.5.5"
 

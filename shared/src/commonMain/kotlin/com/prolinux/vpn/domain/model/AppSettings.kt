@@ -10,6 +10,8 @@ enum class ColorContrast(val level: Double) { Standard(0.0), Medium(0.5), High(1
 
 enum class AppDesign { Bento, Pixel, Old, Glass }
 
+enum class HomeViewMode { Own, SubscriptionWeb }
+
 enum class ScreenTransition {
     Fade,
 
@@ -251,6 +253,8 @@ data class AppSettings(
 
     val appDesign: AppDesign = AppDesign.Bento,
 
+    val homeViewMode: HomeViewMode = HomeViewMode.Own,
+
     val bento: BentoPrefs = BentoPrefs(),
     val glass: GlassPrefs = GlassPrefs(),
 
@@ -466,7 +470,7 @@ data class AppSettings(
 
     val killSwitch: Boolean = false,
 
-    val torBridgesMode: String = "none",
+    val torBridgesMode: String = "default",
 
     val torBridgeTransport: String = "obfs4",
 

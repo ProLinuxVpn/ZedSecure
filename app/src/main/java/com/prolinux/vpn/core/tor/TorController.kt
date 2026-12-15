@@ -96,7 +96,9 @@ class TorController(
 
     private fun extractAsset(name: String, destDir: File) {
         val dest = File(destDir, name)
-        if (dest.exists() && dest.length() > 0) return
+        val assetLength = runCatching { context.assets.openFd("tor/$name").use { it.length } }.getOrNull()
+        if (dest.exists() && dest.length() > 0 && assetLength != null && dest.length() == assetLength) return
+        if (dest.exists() && dest.length() > 0 && assetLength == null && name != "bridges_default.lst") return
         context.assets.open("tor/$name").use { input ->
             dest.outputStream().use { input.copyTo(it) }
         }

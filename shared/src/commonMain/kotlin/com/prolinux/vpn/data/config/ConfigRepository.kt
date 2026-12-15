@@ -322,7 +322,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                 VpnProfile.fromSingBoxConfig(json, existing.id, existing.addedAt, existing.name, existing.subscriptionId)
             }
             else -> throw IllegalArgumentException("not a sing-box profile")
-        }.copy(lastPingMs = existing.lastPingMs, countryCode = existing.countryCode)
+        }.copy(lastPingMs = existing.lastPingMs, countryCode = existing.countryCode, isPinned = existing.isPinned)
         _profiles.value = _profiles.value.map { if (it.id == id) rebuilt else it }
         persistProfiles()
         rebuilt
@@ -395,6 +395,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             countryCode = existing.countryCode,
             bytesDown = existing.bytesDown,
             bytesUp = existing.bytesUp,
+            isPinned = existing.isPinned,
         )
 
     fun addPsiphon(
@@ -918,6 +919,10 @@ class ConfigRepository(private val store: KeyValueStore) {
         profile(id)?.let { update(it.copy(name = newName)) }
     }
 
+    fun setPinned(id: String, pinned: Boolean) {
+        profile(id)?.let { update(it.copy(isPinned = pinned)) }
+    }
+
     fun remove(id: String) {
         _profiles.value = _profiles.value.filterNot { it.id == id }
 
@@ -1352,6 +1357,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                     countryCode = p.countryCode ?: old.countryCode,
                     bytesDown = old.bytesDown,
                     bytesUp = old.bytesUp,
+                    isPinned = old.isPinned,
                 )
             }
         }

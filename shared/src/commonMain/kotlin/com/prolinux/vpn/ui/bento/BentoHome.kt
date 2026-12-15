@@ -232,46 +232,38 @@ internal fun BentoHome(
 
                     active?.subscription?.let { sub -> BentoSubscriptionStrip(sub, onClick = onBrowseConfigs) }
 
-                    if (prefs.homeSpeed) {
+                    if (prefs.homeSpeed || prefs.homeSession) {
+                        // Own theme: four smaller glassy/jelly squares —
+                        // remaining volume, connection time, download, upload.
+                        val sub = active?.subscription
+                        val remainingText = if (sub?.total != null && sub.total!! > 0) {
+                            formatBytes((sub.total!! - (sub.used ?: 0L)).coerceAtLeast(0L))
+                        } else {
+                            formatBytes(ui.totalDownload + ui.totalUpload)
+                        }
                         Row(
                             Modifier.fillMaxWidth().tourTarget(TourTargets.TRAFFIC),
-                            horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            SpeedTile(
-                                label = stringResource(Res.string.home_download),
-                                icon = Res.drawable.ic_download,
-                                bps = if (live) ui.downloadBps else 0,
-                                history = downHistory,
-                                tone = c.blue,
-                                live = live,
-                                modifier = Modifier.weight(1f),
-                            )
-                            SpeedTile(
-                                label = stringResource(Res.string.home_upload),
-                                icon = Res.drawable.ic_upload,
-                                bps = if (live) ui.uploadBps else 0,
-                                history = upHistory,
-                                tone = c.violet,
-                                live = live,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-
-                    if (prefs.homeSession) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) {
-                            FactTile(
-                                label = stringResource(Res.string.bento_connected_for),
-                                value = if (live) formatElapsed(ui.elapsedSeconds) else "--:--",
+                            GlassStatSquare("مانده حجم", remainingText, c.cyan, Modifier.weight(1f))
+                            GlassStatSquare(
+                                stringResource(Res.string.bento_connected_for),
+                                if (live) formatElapsed(ui.elapsedSeconds) else "--:--",
+                                c.coral,
+                                Modifier.weight(1f),
                                 onClick = onStatusTap,
-                                tone = c.coral.takeIf { c.colorful },
-                                modifier = Modifier.weight(1f),
                             )
-                            FactTile(
-                                label = stringResource(Res.string.bento_data_session),
-                                value = formatBytes(ui.totalDownload + ui.totalUpload),
-                                tone = c.cyan.takeIf { c.colorful },
-                                modifier = Modifier.weight(1f),
+                            GlassStatSquare(
+                                stringResource(Res.string.home_download),
+                                formatRate(if (live) ui.downloadBps else 0).let { it.first + " " + it.second },
+                                c.blue,
+                                Modifier.weight(1f),
+                            )
+                            GlassStatSquare(
+                                stringResource(Res.string.home_upload),
+                                formatRate(if (live) ui.uploadBps else 0).let { it.first + " " + it.second },
+                                c.violet,
+                                Modifier.weight(1f),
                             )
                         }
                     }
@@ -714,5 +706,58 @@ private fun PillButton(label: String, container: Color, content: Color, onClick:
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold), color = content, maxLines = 1)
+    }
+}
+
+@Composable
+private fun GlassStatSquare(
+    label: String,
+    value: String,
+    tone: BentoTone,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier
+            .height(86.dp)
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        tone.container.copy(alpha = 0.72f),
+                        tone.container.copy(alpha = 0.42f),
+                    ),
+                ),
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.28f), shape)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+            color = tone.content.copy(alpha = 0.85f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            ltrIsolate(value),
+            style = BentoType.number(17.sp),
+            color = tone.content,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

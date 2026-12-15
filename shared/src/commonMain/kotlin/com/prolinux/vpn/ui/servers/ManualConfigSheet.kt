@@ -95,12 +95,13 @@ private val ALPN_OPTIONS = listOf(
 @Composable
 fun ManualConfigSheet(
     initial: ServerConfig? = null,
+    initialProtocol: Protocol? = null,
     initialSingBoxLink: String? = null,
     onEditJson: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     onSave: (link: String) -> Unit,
 ) {
-    var protocol by remember { mutableStateOf(initial?.protocol ?: Protocol.VLESS) }
+    var protocol by remember { mutableStateOf(initial?.protocol ?: initialProtocol ?: Protocol.VLESS) }
     val singBoxDraft = remember { SingBoxDraft(initialSingBoxLink) }
     var singBoxOnly by remember { mutableStateOf(initialSingBoxLink != null) }
     var remark by remember { mutableStateOf(initial?.remark ?: "") }
