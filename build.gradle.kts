@@ -22,15 +22,23 @@ gradle.taskGraph.addTaskExecutionListener(object : org.gradle.api.execution.Task
                 sb.append(cur.javaClass.name).append(": ").append(cur.message ?: "").append("\n")
                 cur = cur.cause
             }
-            val encoded = sb.toString().take(3000)
+            try {
+                val log = java.io.File(task.project.rootDir, "build.log")
+                if (log.exists()) {
+                    val errs = log.readLines().filter { it.startsWith("e: ") || it.contains("error:") }.takeLast(25)
+                    if (errs.isNotEmpty()) sb.append("\n").append(errs.joinToString("\n"))
+                }
+            } catch (ignored: Exception) {
+            }
+            val encoded = sb.toString().take(6000)
                 .replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-            System.err.println("::error::TASKFAIL " + task.path + " " + encoded)
+            println("::error::TASKFAIL " + task.path + " " + encoded)
         }
     }
 })
 
 tasks.configureEach {
     doFirst {
-        System.err.println("::add-matcher::kotlin-matcher.json")
+        println("::add-matcher::kotlin-matcher.json")
     }
 }
