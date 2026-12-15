@@ -42,3 +42,23 @@ tasks.configureEach {
         println("::add-matcher::kotlin-matcher.json")
     }
 }
+
+gradle.buildFinished {
+    val failure = this.failure
+    if (failure != null) {
+        try {
+            val log = java.io.File(rootDir, "build.log")
+            val lines = if (log.exists()) log.readLines() else emptyList()
+            val interesting = lines.filter {
+                it.startsWith("e: ") || it.contains("error:") || it.contains("FAILED") ||
+                    it.contains("What went wrong") || it.startsWith("> ") || it.contains("Execution failed")
+            }.takeLast(30)
+            val text = (listOf("BUILDFAIL " + (failure.message ?: "")) + interesting).joinToString("\n")
+            text.chunked(1800).forEach { chunk ->
+                val encoded = chunk.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                println("::error::" + encoded)
+            }
+        } catch (ignored: Exception) {
+        }
+    }
+}
