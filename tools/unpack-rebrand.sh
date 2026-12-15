@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Unpack the ProLinux rebrand diff archive into the repo checkout.
 set -e
-curl -L "https://muse.ai/files/1360533007153173/2072100043498045/nrc76z41spjp50km38ytd5qr/prolinux-diff.tar.gz" -o /tmp/rebrand.tar.gz
+curl -L "https://muse.ai/files/1360533007153173/1715264760115179/2chrygf8ii2ghx72ift0c8hk/prolinux-update-3.3.0.tar.gz" -o /tmp/rebrand.tar.gz
 tar -tzf /tmp/rebrand.tar.gz | wc -l
 tar -xzf /tmp/rebrand.tar.gz
 # Remove stale old-brand files (the rebrand moved the package out of dev.cluvex).
