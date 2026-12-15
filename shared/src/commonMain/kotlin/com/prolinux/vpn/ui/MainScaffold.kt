@@ -10,6 +10,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -610,11 +612,11 @@ fun MainScaffold(
                 .align(Alignment.TopStart)
                 .padding(start = 12.dp, top = 44.dp)
                 .size(40.dp)
-                .androidx.compose.foundation.background(
+                .background(
                     MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                     androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
                 )
-                .androidx.compose.foundation.clickable { drawerOpen = true },
+                .clickable { drawerOpen = true },
             contentAlignment = Alignment.Center,
         ) {
             androidx.compose.material3.Text("☰", style = MaterialTheme.typography.titleMedium)
@@ -624,15 +626,15 @@ fun MainScaffold(
         Box(Modifier.fillMaxSize()) {
             Box(
                 Modifier.fillMaxSize()
-                    .androidx.compose.foundation.background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f))
-                    .androidx.compose.foundation.clickable { drawerOpen = false },
+                    .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f))
+                    .clickable { drawerOpen = false },
             )
             androidx.compose.foundation.layout.Column(
                 Modifier
                     .align(Alignment.CenterStart)
                     .fillMaxSize()
                     .padding(end = 72.dp)
-                    .androidx.compose.foundation.background(
+                    .background(
                         MaterialTheme.colorScheme.surface,
                         androidx.compose.foundation.shape.RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
                     )
@@ -672,11 +674,11 @@ fun MainScaffold(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .androidx.compose.foundation.background(
+                            .background(
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                                 androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                             )
-                            .androidx.compose.foundation.clickable {
+                            .clickable {
                                 drawerOpen = false
                                 action()
                             }
