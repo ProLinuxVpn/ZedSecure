@@ -317,6 +317,7 @@
     <string name="tray_missing_minimized">Still connected. This desktop has no tray, so ProLinux was minimized instead. Disconnect first to quit.</string>
     <string name="tray_missing_gnome">On GNOME, the AppIndicator extension adds the tray icon.</string>
     <string name="group_all">All</string>
+    <string name="servers_group_filter">Server groups</string>
     <string name="group_manual">Manual</string>
 
     <string name="about_version">Version %1$s</string>

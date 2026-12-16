@@ -178,7 +178,7 @@ fun HomeScreen(
     personalization: Personalization = Personalization.Default,
 
     connectStyle: ConnectButtonStyle = ConnectButtonStyle.Pill,
-    design: AppDesign = AppDesign.Bento,
+    design: AppDesign = AppDesign.Glass,
     showLocation: Boolean = false,
     homeVm: HomeViewModel = viewModel { HomeViewModel() },
     bentoActive: com.prolinux.vpn.ui.bento.BentoActiveServer? = null,

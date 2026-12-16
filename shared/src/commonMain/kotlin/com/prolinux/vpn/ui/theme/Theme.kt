@@ -45,7 +45,7 @@ fun ProLinuxTheme(
     colorContrast: ColorContrast = ColorContrast.Standard,
     animateColors: Boolean = true,
 
-    design: AppDesign = AppDesign.Bento,
+    design: AppDesign = AppDesign.Glass,
 
     bento: BentoPrefs = BentoPrefs(),
 
@@ -147,7 +147,7 @@ val ColorStyle.palette: PaletteStyle
         ColorStyle.Monochrome -> PaletteStyle.Monochrome
     }
 
-val LocalAppDesign = staticCompositionLocalOf { AppDesign.Bento }
+val LocalAppDesign = staticCompositionLocalOf { AppDesign.Glass }
 
 @Composable
 expect fun dynamicColorSchemeOrNull(darkTheme: Boolean): ColorScheme?

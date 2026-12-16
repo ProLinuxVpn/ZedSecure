@@ -270,6 +270,7 @@
     <string name="cd_settings">باز کردن تنظیمات</string>
 
     <string name="group_all">همه</string>
+    <string name="servers_group_filter">گروه‌های سرور</string>
     <string name="group_manual">دستی</string>
 
     <string name="about_version">نسخه %1$s</string>

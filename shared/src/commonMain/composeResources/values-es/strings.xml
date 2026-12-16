@@ -296,6 +296,7 @@
     <string name="tray_missing_minimized">La conexión sigue activa. Este escritorio no tiene bandeja del sistema, así que ProLinux se minimizó. Desconecta primero para salir.</string>
     <string name="tray_missing_gnome">En GNOME, la extensión AppIndicator añade el icono de la bandeja.</string>
     <string name="group_all">Todos</string>
+    <string name="servers_group_filter">Grupos de servidores</string>
     <string name="group_manual">Manual</string>
     <string name="about_version">Versión %1$s</string>
     <string name="about_built_on">Basado en los núcleos de Xray y sing-box, con Psiphon, Tor, Snowflake, obfs4, Conjure, DNSTT, VayDNS, MasterDNS, AmneziaWG, OpenVPN, OpenConnect e IKEv2.</string>

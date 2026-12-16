@@ -956,128 +956,188 @@ fun ServersScreen(
                 val sourceCounts = remember(servers) {
                     servers.flatMap { sourceKeysOf(it) }.groupingBy { it }.eachCount()
                 }
-                val groupRow = androidx.compose.foundation.lazy.rememberLazyListState()
-                androidx.compose.foundation.lazy.LazyRow(
-                    state = groupRow,
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth().tourTarget(TourTargets.SERVERS_GROUPS)
-                        .mouseDragScroll(groupRow)
-                        .mouseWheelScroll(groupRow),
-                ) {
-                    item(key = "source-all") {
-                        GroupTab(
-                            label = stringResource(Res.string.group_all),
-                            count = servers.size,
-                            selected = selectedSources.isEmpty(),
-                            onClick = { selectedSources = emptySet() },
-                        )
+                // One labeled, collapsible bar instead of a horizontal row of
+                // subscription chips: tap to expand the groups downward.
+                var groupsExpanded by rememberSaveable { mutableStateOf(false) }
+                val allLabel = stringResource(Res.string.group_all)
+                val configsLabel = stringResource(Res.string.servers_source_configs)
+                val torLabel = stringResource(Res.string.servers_source_tor_free)
+                val psiphonLabel = stringResource(Res.string.servers_source_psiphon_free)
+                val selectedLabel = if (selectedSources.isEmpty()) {
+                    allLabel
+                } else {
+                    selectedSources.joinToString("، ") { key ->
+                        when {
+                            key.startsWith("sub:") ->
+                                subscriptions.firstOrNull { it.id == key.removePrefix("sub:") }?.name ?: key
+                            key == "manual" -> configsLabel
+                            key == "openvpn" -> "OpenVPN"
+                            key == "wireguard" -> "WireGuard"
+                            key == "tor" -> torLabel
+                            key == "psiphon" -> psiphonLabel
+                            else -> key
+                        }
                     }
-                    itemsIndexed(subscriptions, key = { _, sub -> "source-sub-" + sub.id }) { _, sub ->
-                        var menuOpen by remember { mutableStateOf(false) }
-                        Box {
-                            GroupTab(
-                                label = sub.name,
-                                count = sourceCounts["sub:" + sub.id] ?: 0,
-                                selected = ("sub:" + sub.id) in selectedSources,
-                                onClick = { toggleSource("sub:" + sub.id) },
-                                onMenu = { menuOpen = true },
+                }
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .tourTarget(TourTargets.SERVERS_GROUPS),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { groupsExpanded = !groupsExpanded },
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                painterResource(Res.drawable.ic_add_link),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            DropdownMenu(
-                                expanded = menuOpen,
-                                onDismissRequest = { menuOpen = false },
-                                shape = com.prolinux.vpn.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
-                                containerColor = com.prolinux.vpn.ui.glass.zedMenuContainer(),
-                            ) {
-                                com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
-                                    text = stringResource(Res.string.subs_update),
-                                    icon = Res.drawable.ic_sync,
-                                    glassIcon = com.prolinux.vpn.ui.glass.GlassIcons.Sync,
-                                    enabled = updatingSubId == null,
-                                    onClick = {
-                                        menuOpen = false
-                                        updateSubscription(sub)
-                                    },
-                                )
-                                com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
-                                    text = stringResource(Res.string.subs_title),
-                                    icon = Res.drawable.ic_edit,
-                                    glassIcon = com.prolinux.vpn.ui.glass.GlassIcons.Pencil,
-                                    onClick = {
-                                        menuOpen = false
-                                        showSubs = true
-                                    },
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(Res.string.servers_group_filter) + ": " + selectedLabel,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = shown.size.toString(),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Icon(
+                                painterResource(Res.drawable.ic_keyboard_arrow_down),
+                                contentDescription = null,
+                                modifier = Modifier.size(22.dp).graphicsLayer {
+                                    rotationZ = if (groupsExpanded) 180f else 0f
+                                },
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    androidx.compose.animation.AnimatedVisibility(visible = groupsExpanded) {
+                        androidx.compose.foundation.layout.FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                        ) {
+                            GroupTab(
+                                label = allLabel,
+                                count = servers.size,
+                                selected = selectedSources.isEmpty(),
+                                onClick = {
+                                    selectedSources = emptySet()
+                                    groupsExpanded = false
+                                },
+                            )
+                            subscriptions.forEach { sub ->
+                              androidx.compose.runtime.key(sub.id) {
+                                var menuOpen by remember { mutableStateOf(false) }
+                                Box {
+                                    GroupTab(
+                                        label = sub.name,
+                                        count = sourceCounts["sub:" + sub.id] ?: 0,
+                                        selected = ("sub:" + sub.id) in selectedSources,
+                                        onClick = { toggleSource("sub:" + sub.id) },
+                                        onMenu = { menuOpen = true },
+                                    )
+                                    DropdownMenu(
+                                        expanded = menuOpen,
+                                        onDismissRequest = { menuOpen = false },
+                                        shape = com.prolinux.vpn.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
+                                        containerColor = com.prolinux.vpn.ui.glass.zedMenuContainer(),
+                                    ) {
+                                        com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
+                                            text = stringResource(Res.string.subs_update),
+                                            icon = Res.drawable.ic_sync,
+                                            glassIcon = com.prolinux.vpn.ui.glass.GlassIcons.Sync,
+                                            enabled = updatingSubId == null,
+                                            onClick = {
+                                                menuOpen = false
+                                                updateSubscription(sub)
+                                            },
+                                        )
+                                        com.prolinux.vpn.ui.glass.ProLinuxMenuItem(
+                                            text = stringResource(Res.string.subs_title),
+                                            icon = Res.drawable.ic_edit,
+                                            glassIcon = com.prolinux.vpn.ui.glass.GlassIcons.Pencil,
+                                            onClick = {
+                                                menuOpen = false
+                                                showSubs = true
+                                            },
+                                        )
+                                    }
+                                }
+                              }
+                            }
+                            if ((sourceCounts["manual"] ?: 0) > 0) {
+                                GroupTab(
+                                    label = configsLabel,
+                                    count = sourceCounts["manual"] ?: 0,
+                                    selected = "manual" in selectedSources,
+                                    onClick = { toggleSource("manual") },
                                 )
                             }
-                        }
-                    }
-                    if ((sourceCounts["manual"] ?: 0) > 0) {
-                        item(key = "source-manual") {
-                            GroupTab(
-                                label = stringResource(Res.string.servers_source_configs),
-                                count = sourceCounts["manual"] ?: 0,
-                                selected = "manual" in selectedSources,
-                                onClick = { toggleSource("manual") },
-                            )
-                        }
-                    }
-                    if ((sourceCounts["openvpn"] ?: 0) > 0) {
-                        item(key = "source-openvpn") {
-                            GroupTab(
-                                label = "OpenVPN",
-                                count = sourceCounts["openvpn"] ?: 0,
-                                selected = "openvpn" in selectedSources,
-                                onClick = { toggleSource("openvpn") },
-                            )
-                        }
-                    }
-                    if ((sourceCounts["wireguard"] ?: 0) > 0) {
-                        item(key = "source-wireguard") {
-                            GroupTab(
-                                label = "WireGuard",
-                                count = sourceCounts["wireguard"] ?: 0,
-                                selected = "wireguard" in selectedSources,
-                                onClick = { toggleSource("wireguard") },
-                            )
-                        }
-                    }
-                    if ((sourceCounts["tor"] ?: 0) > 0) {
-                        item(key = "source-tor") {
-                            GroupTab(
-                                label = stringResource(Res.string.servers_source_tor_free),
-                                count = sourceCounts["tor"] ?: 0,
-                                selected = "tor" in selectedSources,
-                                onClick = { toggleSource("tor") },
-                            )
-                        }
-                    }
-                    if ((sourceCounts["psiphon"] ?: 0) > 0) {
-                        item(key = "source-psiphon") {
-                            GroupTab(
-                                label = stringResource(Res.string.servers_source_psiphon_free),
-                                count = sourceCounts["psiphon"] ?: 0,
-                                selected = "psiphon" in selectedSources,
-                                onClick = { toggleSource("psiphon") },
-                            )
-                        }
-                    }
-                    if (modern) {
-                        item(key = "source-subs-manage") {
-                            if (glass) {
-                                com.prolinux.vpn.ui.glass.GlassGroupChip(
-                                    label = stringResource(Res.string.subs_title),
-                                    count = null,
-                                    selected = false,
-                                    onClick = { showSubs = true },
-                                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
+                            if ((sourceCounts["openvpn"] ?: 0) > 0) {
+                                GroupTab(
+                                    label = "OpenVPN",
+                                    count = sourceCounts["openvpn"] ?: 0,
+                                    selected = "openvpn" in selectedSources,
+                                    onClick = { toggleSource("openvpn") },
                                 )
-                            } else {
-                                com.prolinux.vpn.ui.bento.BentoChip(
-                                    label = stringResource(Res.string.subs_title),
-                                    selected = false,
-                                    onClick = { showSubs = true },
-                                    modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
+                            }
+                            if ((sourceCounts["wireguard"] ?: 0) > 0) {
+                                GroupTab(
+                                    label = "WireGuard",
+                                    count = sourceCounts["wireguard"] ?: 0,
+                                    selected = "wireguard" in selectedSources,
+                                    onClick = { toggleSource("wireguard") },
                                 )
+                            }
+                            if ((sourceCounts["tor"] ?: 0) > 0) {
+                                GroupTab(
+                                    label = torLabel,
+                                    count = sourceCounts["tor"] ?: 0,
+                                    selected = "tor" in selectedSources,
+                                    onClick = { toggleSource("tor") },
+                                )
+                            }
+                            if ((sourceCounts["psiphon"] ?: 0) > 0) {
+                                GroupTab(
+                                    label = psiphonLabel,
+                                    count = sourceCounts["psiphon"] ?: 0,
+                                    selected = "psiphon" in selectedSources,
+                                    onClick = { toggleSource("psiphon") },
+                                )
+                            }
+                            if (modern) {
+                                if (glass) {
+                                    com.prolinux.vpn.ui.glass.GlassGroupChip(
+                                        label = stringResource(Res.string.subs_title),
+                                        count = null,
+                                        selected = false,
+                                        onClick = { showSubs = true },
+                                        modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
+                                    )
+                                } else {
+                                    com.prolinux.vpn.ui.bento.BentoChip(
+                                        label = stringResource(Res.string.subs_title),
+                                        selected = false,
+                                        onClick = { showSubs = true },
+                                        modifier = Modifier.tourTarget(TourTargets.SERVERS_SUBS),
+                                    )
+                                }
                             }
                         }
                     }
@@ -2597,6 +2657,12 @@ private fun AddServerSheet(
             Option(Res.drawable.ic_edit, Res.string.servers_add_manual, onManual)
             Option(Res.drawable.ic_description, Res.string.servers_add_custom, onCustom)
 
+            OptionGroup(Res.string.add_group_vpn)
+            Option(Res.drawable.ic_lock, Res.string.servers_add_openvpn, onOpenVpn)
+            Option(Res.drawable.ic_lock, Res.string.servers_add_wireguard, onWireGuard)
+            Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
+            Option(Res.drawable.ic_lock, Res.string.ikev2_add_title, onIkev2)
+
             OptionGroup(Res.string.add_group_free)
             Option(Res.drawable.ic_bolt, Res.string.psiphon_add_title, onPsiphon, free = true)
             Option(Res.drawable.ic_lock, Res.string.tor_add_title, onTor, free = true)
@@ -2609,12 +2675,6 @@ private fun AddServerSheet(
             OptionGroup(Res.string.add_group_dns)
             Option(Res.drawable.ic_public, Res.string.dns_tunnel_add_title, onDnsTunnel)
             Option(Res.drawable.ic_public, Res.string.master_dns_add_title, onMasterDns)
-
-            OptionGroup(Res.string.add_group_vpn)
-            Option(Res.drawable.ic_lock, Res.string.servers_add_openvpn, onOpenVpn)
-            Option(Res.drawable.ic_lock, Res.string.servers_add_wireguard, onWireGuard)
-            Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
-            Option(Res.drawable.ic_lock, Res.string.ikev2_add_title, onIkev2)
 
             OptionGroup(Res.string.add_group_chains)
             Option(Res.drawable.ic_add_link, Res.string.proxychain_add_title, onProxyChain)
@@ -2670,6 +2730,12 @@ private fun GlassAddServerSheet(
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_manual), ios.orange(false), icons.Pencil, onManual)
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_custom), ios.gray(false), icons.Code, onCustom)
         }
+        com.prolinux.vpn.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_vpn)) {
+            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_openvpn), ios.teal(false), icons.LockShield, onOpenVpn)
+            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_wireguard), ios.green(false), icons.Lock, onWireGuard)
+            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.openconnect_add_title), ios.indigo(false), icons.LockShield, onOpenConnect)
+            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.ikev2_add_title), ios.blue(false), icons.Lock, onIkev2)
+        }
         com.prolinux.vpn.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_free)) {
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.psiphon_add_title), ios.green(false), icons.Bolt, onPsiphon, badge = free)
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.tor_add_title), ios.purple(false), icons.Layers, onTor, badge = free)
@@ -2684,12 +2750,6 @@ private fun GlassAddServerSheet(
         com.prolinux.vpn.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_dns)) {
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.dns_tunnel_add_title), ios.blue(false), icons.Globe, onDnsTunnel)
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.master_dns_add_title), ios.teal(false), icons.Globe, onMasterDns)
-        }
-        com.prolinux.vpn.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_vpn)) {
-            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_openvpn), ios.teal(false), icons.LockShield, onOpenVpn)
-            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_wireguard), ios.green(false), icons.Lock, onWireGuard)
-            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.openconnect_add_title), ios.indigo(false), icons.LockShield, onOpenConnect)
-            com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.ikev2_add_title), ios.blue(false), icons.Lock, onIkev2)
         }
         com.prolinux.vpn.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_chains)) {
             com.prolinux.vpn.ui.glass.GlassSheetRow(stringResource(Res.string.proxychain_add_title), ios.mint(false), icons.Link, onProxyChain)

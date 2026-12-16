@@ -318,6 +318,7 @@
     <string name="tray_missing_minimized">仍保持连接。此桌面没有托盘，因此 ProLinux 已最小化。要退出，请先断开连接。</string>
     <string name="tray_missing_gnome">在 GNOME 中，安装 AppIndicator 扩展即可显示托盘图标。</string>
     <string name="group_all">全部</string>
+    <string name="servers_group_filter">服务器分组</string>
     <string name="group_manual">手动</string>
 
     <string name="about_version">版本 %1$s</string>

@@ -56,8 +56,10 @@ class DesktopSettings(private val store: KeyValueStore) {
             stored
         }
         if (current != null && store.getString(DESIGN_KEY) != DESIGN_VERSION) {
-            val moved = if (current.appDesign == com.prolinux.vpn.domain.model.AppDesign.Pixel || designWasPortal(raw)) {
-                current.copy(appDesign = com.prolinux.vpn.domain.model.AppDesign.Bento)
+            // Liquid Glass is the default design now: move users who were on the
+            // previous default over once, keep a design they picked themselves.
+            val moved = if (current.appDesign == com.prolinux.vpn.domain.model.AppDesign.Bento || designWasPortal(raw)) {
+                current.copy(appDesign = com.prolinux.vpn.domain.model.AppDesign.Glass)
             } else {
                 current
             }
@@ -91,7 +93,7 @@ class DesktopSettings(private val store: KeyValueStore) {
         const val KEY = "settings"
         const val MODE_KEY = "run_mode_version"
         const val DESIGN_KEY = "design_version"
-        const val DESIGN_VERSION = "bento"
+        const val DESIGN_VERSION = "glass"
         const val MODE_VERSION = "2"
         const val DEFAULTS_KEY = "routing_defaults_version"
         const val DEFAULTS_VERSION = "3"

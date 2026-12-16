@@ -251,7 +251,7 @@ data class AppSettings(
     val customConfigCardColor: Long? = null,
     val customConfigCardTextColor: Long? = null,
 
-    val appDesign: AppDesign = AppDesign.Bento,
+    val appDesign: AppDesign = AppDesign.Glass,
 
     val homeViewMode: HomeViewMode = HomeViewMode.Own,
 

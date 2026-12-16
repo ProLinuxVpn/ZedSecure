@@ -51,11 +51,17 @@ class SettingsRepository(context: Context) {
             if (stored == null || stored == "none") edit.putString("tor_bridges_mode", d.torBridgesMode)
             edit.putBoolean(KEY_TOR_BRIDGES_DEFAULT_MIGRATED, true).apply()
         }
-        if (!prefs.getBoolean(KEY_BENTO_INTRO, false)) {
+        if (!prefs.getBoolean(KEY_GLASS_INTRO, false)) {
+            // Liquid Glass is the default design now. Move everyone who was on the
+            // previous default (or has no design stored) over once; a design the
+            // user picked themselves (Pixel/Old/Glass) is left alone, and any
+            // later manual change sticks because this runs only once.
             val edit = prefs.edit()
             val stored = prefs.getString("app_design", null)
-            if (stored == null || stored == "Pixel" || stored == "Portal") edit.putString("app_design", AppDesign.Bento.name)
-            edit.putBoolean(KEY_BENTO_INTRO, true).apply()
+            if (stored == null || stored == "Bento" || stored == "Portal") {
+                edit.putString("app_design", AppDesign.Glass.name)
+            }
+            edit.putBoolean(KEY_GLASS_INTRO, true).apply()
         }
         return AppSettings(
 
@@ -525,7 +531,7 @@ class SettingsRepository(context: Context) {
     companion object {
         private const val PREFS_NAME = "prolinux_settings"
         private const val KEY_ROUTING_DEFAULTS_MIGRATED = "routing_defaults_migrated"
-        private const val KEY_BENTO_INTRO = "bento_design_intro"
+        private const val KEY_GLASS_INTRO = "glass_design_intro"
         private const val KEY_TOR_BRIDGES_DEFAULT_MIGRATED = "tor_bridges_default_migrated_v1"
         private const val LEGACY_RENDEZVOUS = "amp"
         private const val LEGACY_DIRECT_DNS = "223.5.5.5"
