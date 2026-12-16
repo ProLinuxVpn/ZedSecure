@@ -164,7 +164,7 @@ fun GlassHome(
         val rows = 2 + (if (showLocation) 1 else 0) + (if (localProxyAddress != null) 1 else 0)
         val cardSpace = if (card) 74.dp + 38.dp * rows else 0.dp
         val speedSpace = if (prefs.homeSpeed) 130.dp else 0.dp
-        val fixed = top + 10.dp + 44.dp + 8.dp + 41.dp + 26.dp + cardSpace + speedSpace + bottom + 16.dp
+        val fixed = top + 10.dp + 44.dp + 8.dp + 36.dp + 8.dp + 41.dp + 26.dp + cardSpace + speedSpace + bottom + 16.dp
         val hero = (maxHeight - fixed).coerceIn(206.dp, 300.dp)
 
         Column(
@@ -173,19 +173,43 @@ fun GlassHome(
                 .appVerticalScroll(scroll, contentPadding)
                 .padding(top = top + 10.dp, bottom = bottom + 16.dp),
         ) {
+            // Header: brand first, then a clearly labeled logs button.
             Row(
                 Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                GlassCircleButton(GlassIcons.Doc, stringResource(Res.string.nav_logs), onShowLogs)
+                GlassZMark(color = c.tint, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    "ProLinux VPN",
+                    style = GlassType.headline().copy(fontWeight = FontWeight.Bold),
+                    color = c.label,
+                    maxLines = 1,
+                )
                 Spacer(Modifier.weight(1f))
-                val mapLabel = stringResource(Res.string.map_title)
-                val speedLabel = stringResource(Res.string.title_speedtest)
-                val tools = buildList {
-                    if (onOpenMap != null) add(GlassToolItem(GlassIcons.Map, mapLabel, onOpenMap))
-                    if (onOpenSpeedTest != null) add(GlassToolItem(GlassIcons.Speed, speedLabel, onOpenSpeedTest))
+                GlassLabeledPill(
+                    icon = GlassIcons.Doc,
+                    label = stringResource(Res.string.nav_logs),
+                    onClick = onShowLogs,
+                )
+            }
+            // Shortcuts with visible labels, so nobody has to guess the icons.
+            val mapLabel = stringResource(Res.string.map_title)
+            val speedLabel = stringResource(Res.string.title_speedtest)
+            if (onOpenMap != null || onOpenSpeedTest != null) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth().height(36.dp).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (onOpenMap != null) {
+                        GlassLabeledPill(icon = GlassIcons.Map, label = mapLabel, onClick = onOpenMap)
+                    }
+                    if (onOpenSpeedTest != null) {
+                        GlassLabeledPill(icon = GlassIcons.Speed, label = speedLabel, onClick = onOpenSpeedTest)
+                    }
                 }
-                if (tools.isNotEmpty()) GlassToolGroup(tools)
             }
             Spacer(Modifier.height(8.dp))
             Text(
@@ -258,6 +282,34 @@ fun GlassHome(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun GlassLabeledPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val c = Glass.colors
+    val source = remember { MutableInteractionSource() }
+    Row(
+        Modifier
+            .glassPress(source)
+            .height(36.dp)
+            .glassChrome(c, GlassShapes.capsule)
+            .clickable(source, null, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = c.label, modifier = Modifier.size(17.dp))
+        Text(
+            label,
+            style = GlassType.subhead().copy(fontWeight = FontWeight.SemiBold),
+            color = c.label,
+            maxLines = 1,
+        )
     }
 }
 
