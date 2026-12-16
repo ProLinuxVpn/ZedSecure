@@ -22,9 +22,9 @@ Source code: https://github.com/ProLinuxVpn/ZedSecure
 - پشتیبانی رسمی: @ProLinuxsupport — https://t.me/ProLinuxsupport
 
 **تغییرات:**
-- هر تغییری در این سیاست در همین صفحه و در کانال @ProLinuxVpn اعلام می‌شود.
+- هر تغییری در این سیاست در همین صفحه و در کانال @ProLinuxShop اعلام می‌شود.
 
-**تماس:** کانال https://t.me/ProLinuxVpn — ربات @ProLinuxVpnbot — پشتیبانی @ProLinuxsupport — گیت‌هاب https://github.com/ProLinuxVpn/ZedSecure
+**تماس:** کانال https://t.me/ProLinuxShop — ربات @ProLinuxVpnbot — پشتیبانی @ProLinuxsupport — گیت‌هاب https://github.com/ProLinuxVpn/ZedSecure
 
 ---
 
@@ -44,6 +44,6 @@ Source code: https://github.com/ProLinuxVpn/ZedSecure
 - Subscriptions and free trials are handled through the Telegram bot @ProLinuxVpnbot; payment details stay with Telegram / the payment provider and are not stored by us.
 - Official support: @ProLinuxsupport — https://t.me/ProLinuxsupport
 
-**Changes:** Any change to this policy will be announced here and in @ProLinuxVpn.
+**Changes:** Any change to this policy will be announced here and in @ProLinuxShop.
 
-**Contact:** Channel https://t.me/ProLinuxVpn — Bot @ProLinuxVpnbot — Support @ProLinuxsupport — GitHub https://github.com/ProLinuxVpn/ZedSecure
+**Contact:** Channel https://t.me/ProLinuxShop — Bot @ProLinuxVpnbot — Support @ProLinuxsupport — GitHub https://github.com/ProLinuxVpn/ZedSecure

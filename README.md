@@ -97,7 +97,7 @@ ProLinux VPN is a fork of [ZedSecure](https://github.com/CluvexStudio/ZedSecure)
 licensed under [AGPL-3.0](LICENSE). The fork stays public and keeps the original attribution,
 `LICENSE` and `NOTICE` intact.
 
-- Channel: https://t.me/ProLinuxVpn
+- Channel: https://t.me/ProLinuxShop
 - Sales bot: @ProLinuxVpnbot
 - Support: @ProLinuxsupport — https://t.me/ProLinuxsupport
 - Privacy policy: [PRIVACY_POLICY.md](PRIVACY_POLICY.md)
