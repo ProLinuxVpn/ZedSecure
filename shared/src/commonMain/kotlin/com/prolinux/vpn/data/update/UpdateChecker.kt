@@ -91,8 +91,13 @@ object UpdateChecker {
             name to url
         }.toMap()
         val apk = if (abis.isEmpty()) null else {
-            (abis.map { "ProLinuxVPN-$version-$it.apk" } + "ProLinuxVPN-$version-universal.apk")
-                .firstNotNullOfOrNull { assets[it] }
+            // Release assets are published as ProLinux-<version>-<abi>.apk;
+            // keep the older names as fallbacks so older releases still resolve.
+            val prefixes = listOf("ProLinux", "ProLinuxVPN", "ZedSecure")
+            val candidates = prefixes.flatMap { prefix ->
+                abis.map { "$prefix-$version-$it.apk" } + "$prefix-$version-universal.apk"
+            }
+            candidates.firstNotNullOfOrNull { assets[it] }
         }
         return UpdateInfo(
             versionName = version,

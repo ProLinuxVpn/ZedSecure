@@ -93,7 +93,8 @@ android {
         }
         jniLibs {
             useLegacyPackaging = true
-            keepDebugSymbols += "**/*.so"
+            // Strip native debug symbols: they bloat the APK and make the
+            // download from GitHub slow and prone to stalling near the end.
         }
     }
 }
