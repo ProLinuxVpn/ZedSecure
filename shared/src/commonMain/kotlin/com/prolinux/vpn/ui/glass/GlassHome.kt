@@ -439,7 +439,7 @@ private fun Hero(
                                 GlassZPhase.Off -> stringResource(Res.string.glass_slide_connect)
                             },
                             label = if (on) disconnectLabel else connectLabel,
-                            animate = animate && phase != GlassZPhase.Busy,
+                            animate = animate && phase == GlassZPhase.Off,
                             onToggle = onToggle,
                         )
                     }
