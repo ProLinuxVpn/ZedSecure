@@ -65,11 +65,9 @@ fun NudgeHost(
 
     LaunchedEffect(settings.lastUpdateCheckMs) {
         val now = currentTimeMillis()
-        if (settings.lastUpdateCheckMs == 0L) {
-            onUpdateSettings { it.copy(lastUpdateCheckMs = now) }
-            return@LaunchedEffect
-        }
-        if (now - settings.lastUpdateCheckMs < NudgePolicy.UPDATE_CHECK_INTERVAL_MS) return@LaunchedEffect
+        if (settings.lastUpdateCheckMs != 0L &&
+            now - settings.lastUpdateCheckMs < NudgePolicy.UPDATE_CHECK_INTERVAL_MS
+        ) return@LaunchedEffect
 
         onUpdateSettings { it.copy(lastUpdateCheckMs = now) }
         val socks = if (VpnManager.status.value.state == ConnectionState.Connected) {
@@ -160,6 +158,21 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                     Text("→", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.width(8.dp))
                     VersionPill(info.versionName, MaterialTheme.colorScheme.primaryContainer)
+                }
+                Spacer(Modifier.padding(top = 12.dp))
+                Text(
+                    stringResource(Res.string.update_channel_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.padding(top = 10.dp))
+                androidx.compose.material3.OutlinedButton(
+                    onClick = {
+                        platform.openUri("https://t.me/ProLinuxShop")
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(Res.string.update_channel_action))
                 }
                 if (info.releaseNotes.isNotBlank()) {
                     Spacer(Modifier.padding(top = 12.dp))

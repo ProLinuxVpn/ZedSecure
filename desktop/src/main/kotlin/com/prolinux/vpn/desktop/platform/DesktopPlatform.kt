@@ -117,6 +117,7 @@ object DesktopPlatform : Platform {
 
     override fun toast(message: String) {
         LogBus.append("I/$message")
+        com.prolinux.vpn.ui.components.AppMessages.show(message)
     }
 
     override fun shareFiles(files: List<Pair<String, ByteArray>>) {

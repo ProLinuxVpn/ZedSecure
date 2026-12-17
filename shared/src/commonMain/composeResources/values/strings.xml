@@ -913,6 +913,8 @@
 
     <string name="summary_pref_hev_tunnel_always_on">Always on — the hev tunnel is the bridge between the system TUN and the core, so VPN mode needs it.</string>
     <string name="update_available_title">Update available</string>
+    <string name="update_channel_body">A new version of ProLinux VPN is ready. Get the update from our Telegram channel @ProLinuxShop.</string>
+    <string name="update_channel_action">Get it from the Telegram channel</string>
     <string name="update_whats_new">What's new</string>
     <string name="update_action_update">Update</string>
     <string name="update_action_later">Later</string>
@@ -1117,7 +1119,7 @@
     <string name="connect_style_bar">Bar</string>
     <string name="connect_style_icon">Icon</string>
     <string name="connect_style_switch">Switch</string>
-    <string name="connect_style_hero_note">No separate button — the Z core itself connects.</string>
+    <string name="connect_style_hero_note">No separate button — the P core itself connects.</string>
     <string name="theme_profile_title">Theme presets</string>
     <string name="theme_profile_sub">A ready-made colour set. Every colour stays editable afterwards.</string>
     <string name="theme_profile_none">Default</string>
@@ -1859,7 +1861,7 @@
     <string name="glass_tint_brown">Brown</string>
     <string name="glass_tint_graphite">Graphite</string>
     <string name="glass_choose_server">Choose a server</string>
-    <string name="glass_tap_to_connect">Tap Z to connect</string>
+    <string name="glass_tap_to_connect">Tap P to connect</string>
     <string name="glass_connection">Connection</string>
     <string name="glass_test">Test</string>
     <string name="glass_testing">Testing…</string>

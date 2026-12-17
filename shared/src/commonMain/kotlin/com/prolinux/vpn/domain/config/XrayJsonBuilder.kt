@@ -192,6 +192,18 @@ object XrayJsonBuilder {
 
     const val ENGINE_REMOTE_DNS = "8.8.8.8"
 
+    // General-purpose resolvers appended after the configured remote DNS so a
+    // single failing DoH endpoint (seen through OpenVPN/sing-box hops, where
+    // cloudflare-dns.com timed out and every lookup died) cannot take all
+    // resolution down with it. A different DoH provider plus plain DNS over
+    // TCP (survives UDP problems) — all still routed via the proxy outbound
+    // by the dns-module routing rule, never direct.
+    private val FALLBACK_DNS_SERVERS = listOf(
+        "https://dns.google/dns-query",
+        "tcp://8.8.8.8:53",
+        "tcp://1.1.1.1:53",
+    )
+
     fun streamDns(address: String): String {
         val value = address.trim().ifEmpty { ENGINE_REMOTE_DNS }
         val scheme = value.substringBefore("://", "").lowercase()
@@ -1027,7 +1039,7 @@ object XrayJsonBuilder {
             if (i > 0) e.substring(0, i).trim() to e.substring(i + 1).trim() else null
         }.filter { it.first.isNotEmpty() && it.second.isNotEmpty() }
 
-        val dnsServerHosts = (listOf(options.remoteDns, options.directDns) + options.serverDns)
+        val dnsServerHosts = (listOf(options.remoteDns, options.directDns) + options.serverDns + FALLBACK_DNS_SERVERS)
             .mapNotNull { dnsServerHost(it) }
             .distinct()
             .mapNotNull { host -> KNOWN_DNS_HOSTS[host]?.let { host to it } }
@@ -1058,6 +1070,16 @@ object XrayJsonBuilder {
             }
             options.serverDns.forEach { add(it) }
             add(options.remoteDns)
+            // Fallback chain: only when the remote resolver is not an
+            // intentional local resolver, and never duplicating a server
+            // that is already configured.
+            if (!options.remoteDns.contains("localhost", ignoreCase = true)) {
+                val configured = (options.serverDns + options.remoteDns)
+                    .map { it.trim().lowercase() }.toSet()
+                FALLBACK_DNS_SERVERS
+                    .filter { it.lowercase() !in configured }
+                    .forEach { add(it) }
+            }
             if (fakeDnsActive(options)) addJsonObject {
                 put("address", options.remoteDns)
                 putJsonArray("domains") { REAL_ANSWER_DOMAINS.forEach { add(it) } }

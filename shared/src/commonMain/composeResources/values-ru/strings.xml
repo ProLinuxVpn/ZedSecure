@@ -909,6 +909,8 @@
 
     <string name="summary_pref_hev_tunnel_always_on">Всегда включён — туннель hev соединяет системный TUN с ядром, без него режим VPN не работает.</string>
     <string name="update_available_title">Доступно обновление</string>
+    <string name="update_channel_body">Готова новая версия ProLinux VPN. Получите обновление в нашем Telegram-канале @ProLinuxShop.</string>
+    <string name="update_channel_action">Получить в Telegram-канале</string>
     <string name="update_whats_new">Что нового</string>
     <string name="update_action_update">Обновить</string>
     <string name="update_action_later">Позже</string>
@@ -1113,7 +1115,7 @@
     <string name="connect_style_bar">Полоса</string>
     <string name="connect_style_icon">Значок</string>
     <string name="connect_style_switch">Переключатель</string>
-    <string name="connect_style_hero_note">Отдельной кнопки нет — подключает само ядро Z.</string>
+    <string name="connect_style_hero_note">Отдельной кнопки нет — подключает само ядро P.</string>
     <string name="theme_profile_title">Готовые темы</string>
     <string name="theme_profile_sub">Готовый набор цветов. Каждый цвет потом можно изменить.</string>
     <string name="theme_profile_none">По умолчанию</string>
@@ -1855,7 +1857,7 @@
     <string name="glass_tint_brown">Коричневый</string>
     <string name="glass_tint_graphite">Графит</string>
     <string name="glass_choose_server">Выберите сервер</string>
-    <string name="glass_tap_to_connect">Нажмите Z, чтобы подключиться</string>
+    <string name="glass_tap_to_connect">Нажмите P, чтобы подключиться</string>
     <string name="glass_connection">Подключение</string>
     <string name="glass_test">Проверить</string>
     <string name="glass_testing">Проверка…</string>

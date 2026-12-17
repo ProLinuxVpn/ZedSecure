@@ -909,6 +909,8 @@
 
     <string name="summary_pref_hev_tunnel_always_on">始终开启 — hev 隧道是系统 TUN 与内核之间的桥梁，VPN 模式离不开它。</string>
     <string name="update_available_title">有可用更新</string>
+    <string name="update_channel_body">ProLinux VPN 新版本已发布。请到我们的 Telegram 频道 @ProLinuxShop 获取更新。</string>
+    <string name="update_channel_action">前往 Telegram 频道获取</string>
     <string name="update_whats_new">更新内容</string>
     <string name="update_action_update">更新</string>
     <string name="update_action_later">稍后</string>
@@ -1113,7 +1115,7 @@
     <string name="connect_style_bar">长条</string>
     <string name="connect_style_icon">图标</string>
     <string name="connect_style_switch">开关</string>
-    <string name="connect_style_hero_note">没有独立按钮——直接点 Z 核心即可连接。</string>
+    <string name="connect_style_hero_note">没有独立按钮——直接点 P 核心即可连接。</string>
     <string name="theme_profile_title">预设主题</string>
     <string name="theme_profile_sub">现成的配色。应用后每个颜色仍可单独修改。</string>
     <string name="theme_profile_none">默认</string>
@@ -1855,7 +1857,7 @@
     <string name="glass_tint_brown">棕色</string>
     <string name="glass_tint_graphite">石墨</string>
     <string name="glass_choose_server">选择服务器</string>
-    <string name="glass_tap_to_connect">轻点 Z 连接</string>
+    <string name="glass_tap_to_connect">轻点 P 连接</string>
     <string name="glass_connection">连接</string>
     <string name="glass_test">测试</string>
     <string name="glass_testing">正在测试…</string>

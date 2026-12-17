@@ -869,6 +869,8 @@
     <string name="speedtest_via_direct">Conexión directa</string>
     <string name="summary_pref_hev_tunnel_always_on">Siempre activo — el túnel hev es el puente entre el TUN del sistema y el núcleo, así que el modo VPN lo necesita.</string>
     <string name="update_available_title">Actualización disponible</string>
+    <string name="update_channel_body">Hay una nueva versión de ProLinux VPN. Consigue la actualización en nuestro canal de Telegram @ProLinuxShop.</string>
+    <string name="update_channel_action">Obtenerla en el canal de Telegram</string>
     <string name="update_whats_new">Novedades</string>
     <string name="update_action_update">Actualizar</string>
     <string name="update_action_later">Más tarde</string>
@@ -1068,7 +1070,7 @@
     <string name="connect_style_bar">Barra</string>
     <string name="connect_style_icon">Icono</string>
     <string name="connect_style_switch">Interruptor</string>
-    <string name="connect_style_hero_note">Sin botón aparte — el propio núcleo Z conecta.</string>
+    <string name="connect_style_hero_note">Sin botón aparte — el propio núcleo P conecta.</string>
     <string name="theme_profile_title">Temas predefinidos</string>
     <string name="theme_profile_sub">Un conjunto de colores listo para usar. Cada color se puede editar después.</string>
     <string name="theme_profile_none">Predeterminado</string>
@@ -1808,7 +1810,7 @@
     <string name="glass_tint_brown">Marrón</string>
     <string name="glass_tint_graphite">Grafito</string>
     <string name="glass_choose_server">Elige un servidor</string>
-    <string name="glass_tap_to_connect">Toca la Z para conectar</string>
+    <string name="glass_tap_to_connect">Toca la P para conectar</string>
     <string name="glass_connection">Conexión</string>
     <string name="glass_test">Probar</string>
     <string name="glass_testing">Probando…</string>

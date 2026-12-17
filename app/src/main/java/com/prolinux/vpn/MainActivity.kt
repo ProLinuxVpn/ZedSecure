@@ -6,7 +6,6 @@ import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.core.content.IntentCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -335,6 +334,7 @@ class MainActivity : ComponentActivity() {
                             },
                         )
                     }
+                    com.prolinux.vpn.ui.components.BrandSplashHost {
                     MainScaffold(
                         settings = settings,
                         configRepository = configRepository,
@@ -365,6 +365,7 @@ class MainActivity : ComponentActivity() {
                             )
                         },
                     )
+                    }
 
                     com.prolinux.vpn.ui.OpenConnectAuthDialog()
                     com.prolinux.vpn.ui.OpenConnectCertTrustDialog(
@@ -496,7 +497,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun toast(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        // In-app Liquid Glass banner instead of the plain system toast.
+        com.prolinux.vpn.ui.components.AppMessages.show(message)
     }
 }
 

@@ -619,7 +619,11 @@ fun MainScaffold(
                 .clickable { drawerOpen = true },
             contentAlignment = Alignment.Center,
         ) {
-            androidx.compose.material3.Text("☰", style = MaterialTheme.typography.titleMedium)
+            androidx.compose.material3.Text(
+                "☰",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
     if (drawerOpen) {
@@ -635,7 +639,12 @@ fun MainScaffold(
                     .fillMaxSize()
                     .padding(end = 72.dp)
                     .background(
-                        MaterialTheme.colorScheme.surface,
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color(0xF2162238),
+                                androidx.compose.ui.graphics.Color(0xF20C1424),
+                            ),
+                        ),
                         androidx.compose.foundation.shape.RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
                     )
                     .padding(horizontal = 16.dp, vertical = 56.dp),
@@ -644,7 +653,9 @@ fun MainScaffold(
                 androidx.compose.material3.Text(
                     "پرو لینوکس",
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 12.dp),
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = androidx.compose.ui.graphics.Color.White,
+                    modifier = Modifier.padding(bottom = 14.dp),
                 )
                 val items: List<Pair<String, () -> Unit>> = listOf(
                     "📋 لیست سرورها" to { current = TopDestination.Servers },
@@ -675,16 +686,21 @@ fun MainScaffold(
                         Modifier
                             .fillMaxWidth()
                             .background(
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f),
                                 androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                             )
                             .clickable {
                                 drawerOpen = false
                                 action()
                             }
-                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
-                        androidx.compose.material3.Text(label, style = MaterialTheme.typography.bodyLarge)
+                        androidx.compose.material3.Text(
+                            label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                            color = androidx.compose.ui.graphics.Color.White,
+                        )
                     }
                 }
             }
@@ -722,6 +738,8 @@ fun MainScaffold(
             tilt = com.prolinux.vpn.ui.glass.rememberGlassTilt(settings.glass.motionHighlights),
         )
     }
+
+    com.prolinux.vpn.ui.components.AppMessageHost()
 
     val tourSteps = com.prolinux.vpn.ui.onboarding.rememberTourSteps()
     if (tourStep in tourSteps.indices) {

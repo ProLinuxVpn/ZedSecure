@@ -486,6 +486,7 @@ fun main(args: Array<String>) {
                         MotionBudget.Paused
                     }
                     CompositionLocalProvider(LocalPlatform provides DesktopPlatform, LocalMotionBudget provides motion) {
+                        com.prolinux.vpn.ui.components.BrandSplashHost {
                         MainScaffold(
                             settings = settings,
                             configRepository = configRepository,
@@ -495,6 +496,7 @@ fun main(args: Array<String>) {
                             onUpdateSettings = { transform -> desktopSettings.update(transform) },
                             onLanguage = { lang -> desktopSettings.update { it.copy(language = lang) } },
                         )
+                        }
                         val passwordRequest by AdminPassword.request.collectAsState()
                         passwordRequest?.let { request ->
                             LaunchedEffect(request) {

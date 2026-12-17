@@ -906,6 +906,8 @@
 
     <string name="summary_pref_hev_tunnel_always_on">همیشه روشن — تونل hev همان پلِ میان TUN سیستم و هسته است، پس حالت VPN بدون آن کار نمی‌کند.</string>
     <string name="update_available_title">به‌روزرسانی موجود است</string>
+    <string name="update_channel_body">نسخهٔ جدید ProLinux VPN آماده است. برای گرفتن به‌روزرسانی به کانال تلگرام ما @ProLinuxShop بیایید.</string>
+    <string name="update_channel_action">دریافت از کانال تلگرام</string>
     <string name="update_whats_new">تازه‌ها</string>
     <string name="update_action_update">به‌روزرسانی</string>
     <string name="update_action_later">بعداً</string>
@@ -1110,7 +1112,7 @@
     <string name="connect_style_bar">نوار</string>
     <string name="connect_style_icon">آیکون</string>
     <string name="connect_style_switch">کلید</string>
-    <string name="connect_style_hero_note">دکمهٔ جدا ندارد — خودِ هستهٔ Z وصل می‌کند.</string>
+    <string name="connect_style_hero_note">دکمهٔ جدا ندارد — خودِ هستهٔ P وصل می‌کند.</string>
     <string name="theme_profile_title">تم‌های آماده</string>
     <string name="theme_profile_sub">یک ست رنگ آماده. بعدش هر رنگ را می‌توانید جدا تغییر دهید.</string>
     <string name="theme_profile_none">پیش‌فرض</string>
@@ -1852,7 +1854,7 @@
     <string name="glass_tint_brown">قهوه‌ای</string>
     <string name="glass_tint_graphite">گرافیتی</string>
     <string name="glass_choose_server">یک سرور انتخاب کنید</string>
-    <string name="glass_tap_to_connect">برای اتصال روی Z بزنید</string>
+    <string name="glass_tap_to_connect">برای اتصال روی P بزنید</string>
     <string name="glass_connection">اتصال</string>
     <string name="glass_test">تست</string>
     <string name="glass_testing">در حال تست…</string>

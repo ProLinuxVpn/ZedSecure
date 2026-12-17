@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
-import android.widget.Toast
 import androidx.core.graphics.drawable.toBitmap
 import android.graphics.Bitmap
 import com.prolinux.vpn.core.platform.ZsxSharing
@@ -206,10 +205,10 @@ class AndroidPlatform(
     }
 
     override fun toast(message: String) {
-        mainHandler.post { Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+        // In-app Liquid Glass banner instead of the plain system toast.
+        com.prolinux.vpn.ui.components.AppMessages.show(message)
     }
 
-    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private val INLINE_SHARE_LIMIT = 64 * 1024
 

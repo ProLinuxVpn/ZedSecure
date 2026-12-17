@@ -216,7 +216,7 @@ private fun OldPreview() {
                 .background(ProLinuxGradients.idle),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Z", color = Color.White, style = MaterialTheme.typography.titleLargeEmphasized)
+            Text("P", color = Color.White, style = MaterialTheme.typography.titleLargeEmphasized)
         }
         Spacer(Modifier.height(2.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
